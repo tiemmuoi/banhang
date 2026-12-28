@@ -54,6 +54,7 @@
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; background: #fff; font-size: 14px; color: var(--text); font-family: inherit; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pack-row { display: grid; grid-template-columns: 1.8fr 1fr 0.9fr auto; gap: 6px; align-items: center; margin-bottom: 8px; }
     .btn-primary { width: 100%; background: var(--primary); color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
     .btn-secondary { background: #EFE7DE; color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
     .btn-small { border: none; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -101,7 +102,7 @@
 <header>
   <div class="brand">
     <h1>Sổ Muối</h1>
-    <p>Nhập hàng, bán hàng, tồn kho, ship & công nợ</p>
+    <p>Nhập hàng, bán hàng, tồn kho, đóng set & công nợ</p>
   </div>
   <button type="button" class="btn-header" id="btn-export-top">Xuất Excel</button>
 </header>
@@ -324,17 +325,57 @@
     </div>
   </section>
 
-  <!-- TAB 4: TỒN KHO -->
+  <!-- TAB 4: TỒN KHO & ĐÓNG SET -->
   <section id="tab-inventory" class="tab-content">
     <div class="card">
-      <h2>Tồn kho tự động (Nhập − Bán − Phát sinh)</h2>
+      <h2>Đóng gói set mix / Chuyển kho</h2>
+      <p class="item-sub" style="margin-bottom:10px;">
+        Dùng khi bạn lấy bánh/kẹo lẻ đã nhập để mix thành set. Khi lưu, hệ thống tự <strong>trừ</strong> các món nguyên liệu và <strong>cộng</strong> vào set thành phẩm.
+      </p>
+      <form id="pack-form" class="form-grid">
+        <div><label>Ngày đóng set</label><input type="date" id="pk-date" required /></div>
+        <div><label>Tên set thành phẩm</label><input type="text" id="pk-out-item" list="item-datalist" value="set mix 500g bánh kẹo" required /></div>
+        <div class="row-2">
+          <div><label>Số lượng set</label><input type="number" id="pk-out-qty" step="any" min="0" value="1" required /></div>
+          <div>
+            <label>Đơn vị</label>
+            <select id="pk-out-unit">
+              <option value="set" selected>set</option>
+              <option value="túi">túi</option>
+              <option value="hộp">hộp</option>
+              <option value="kg">kg</option>
+              <option value="g">g</option>
+            </select>
+          </div>
+        </div>
+        <div><label>Ghi chú (tuỳ chọn)</label><input type="text" id="pk-note" placeholder="VD: Khách dặn nhiều nougat..." /></div>
+
+        <div class="col-span-2">
+          <label style="margin-bottom:6px;">Nguyên liệu lấy ra (để trống hoặc 0 nếu không dùng món đó):</label>
+          <div id="pack-ingredients"></div>
+          <button type="button" class="btn-secondary" id="btn-add-ing" style="margin-top:4px; font-size:12px;">+ Thêm món nguyên liệu</button>
+        </div>
+
+        <div class="col-span-2">
+          <button type="submit" class="btn-primary">Xác nhận đóng set</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Tồn kho tự động (Nhập − Đóng set − Bán − Phát sinh)</h2>
       <div class="filter-bar"><input type="text" id="inv-search" placeholder="Tìm tên món hàng..." /></div>
       <div class="table-wrap">
         <table class="inv-table">
-          <thead><tr><th>Món hàng</th><th>Đã nhập</th><th>Đã bán</th><th>Phát sinh</th><th>Còn lại</th></tr></thead>
+          <thead><tr><th>Món hàng</th><th>Đã nhập</th><th>Đóng set</th><th>Đã bán</th><th>Phát sinh</th><th>Còn lại</th></tr></thead>
           <tbody id="inv-tbody"></tbody>
         </table>
       </div>
+    </div>
+
+    <div class="card">
+      <h2>Lịch sử đóng set</h2>
+      <div id="pack-list" class="item-list"></div>
     </div>
   </section>
 
@@ -373,8 +414,9 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   var STORAGE_KEY = 'muoi_sales_manager_v2';
-  var DEFAULT_ITEMS = ['Kẹo nougat','Bánh bông tuyết','Bánh dứa Đài Loan','Bánh hành kẹp phô mai','Rượu mơ','Rượu táo mèo','Rượu nếp cái hoa vàng','Nem tôm phô mai','Nem truyền thống','Chả ram tôm đất','Mắm tép chưng thịt','Đồ gốm Bát Tràng'];
-  var state = { purchases: [], sales: [] };
+  var DEFAULT_ITEMS = ['Kẹo nougat','Bánh bông tuyết','Bánh dứa Đài Loan','Bánh hành kẹp phô mai','set mix 500g bánh kẹo','set mix 1kg bánh kẹo','Rượu mơ','Rượu táo mèo','Rượu nếp cái hoa vàng','Nem tôm phô mai','Nem truyền thống','Chả ram tôm đất','Mắm tép chưng thịt','Đồ gốm Bát Tràng'];
+  var DEFAULT_PACK_ING = ['Kẹo nougat','Bánh bông tuyết','Bánh dứa Đài Loan','Bánh hành kẹp phô mai'];
+  var state = { purchases: [], sales: [], packs: [] };
   var editingPurchaseId = null, editingSaleId = null;
 
   function loadData() {
@@ -384,6 +426,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var parsed = JSON.parse(raw);
         state.purchases = Array.isArray(parsed.purchases) ? parsed.purchases : [];
         state.sales = Array.isArray(parsed.sales) ? parsed.sales : [];
+        state.packs = Array.isArray(parsed.packs) ? parsed.packs : [];
       }
     } catch (e) {}
   }
@@ -402,6 +445,70 @@ document.addEventListener('DOMContentLoaded', function() {
     if (unit === 'kg' && punit === 'g') return qty * 1000 * price * 1000;
     return qty * price * 1000;
   }
+
+  function addPackIngRow(name, qty, unit) {
+    var wrap = document.getElementById('pack-ingredients');
+    var row = document.createElement('div');
+    row.className = 'pack-row';
+    row.innerHTML =
+      '<input type="text" class="pk-ing-name" list="item-datalist" placeholder="Tên món" value="' + esc(name || '') + '" />' +
+      '<input type="number" class="pk-ing-qty" step="any" min="0" placeholder="SL/g" value="' + (qty !== undefined && qty !== '' ? qty : 125) + '" />' +
+      '<select class="pk-ing-unit">' +
+        '<option value="g"' + ((unit||'g')==='g'?' selected':'') + '>g</option>' +
+        '<option value="kg"' + (unit==='kg'?' selected':'') + '>kg</option>' +
+        '<option value="túi"' + (unit==='túi'?' selected':'') + '>túi</option>' +
+        '<option value="hộp"' + (unit==='hộp'?' selected':'') + '>hộp</option>' +
+        '<option value="cái"' + (unit==='cái'?' selected':'') + '>cái</option>' +
+      '</select>' +
+      '<button type="button" class="btn-small btn-del pk-ing-del">×</button>';
+    row.querySelector('.pk-ing-del').addEventListener('click', function() { row.remove(); });
+    wrap.appendChild(row);
+  }
+
+  function resetPackForm() {
+    document.getElementById('pack-form').reset();
+    document.getElementById('pk-date').value = todayStr();
+    document.getElementById('pk-out-item').value = 'set mix 500g bánh kẹo';
+    document.getElementById('pk-out-qty').value = 1;
+    document.getElementById('pk-out-unit').value = 'set';
+    document.getElementById('pack-ingredients').innerHTML = '';
+    DEFAULT_PACK_ING.forEach(function(n) { addPackIngRow(n, 125, 'g'); });
+  }
+
+  document.getElementById('btn-add-ing').addEventListener('click', function() {
+    addPackIngRow('', '', 'g');
+  });
+
+  document.getElementById('pack-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var outItem = document.getElementById('pk-out-item').value.trim();
+    var outQty = Number(document.getElementById('pk-out-qty').value) || 0;
+    var outUnit = document.getElementById('pk-out-unit').value;
+    var ingredients = [];
+    document.querySelectorAll('#pack-ingredients .pack-row').forEach(function(r) {
+      var name = r.querySelector('.pk-ing-name').value.trim();
+      var qty = Number(r.querySelector('.pk-ing-qty').value) || 0;
+      var unit = r.querySelector('.pk-ing-unit').value;
+      if (name && qty > 0) ingredients.push({ name: name, qty: qty, unit: unit });
+    });
+    if (!outItem || outQty <= 0 || ingredients.length === 0) {
+      alert('Bạn nhập tên set, số lượng set và ít nhất 1 món nguyên liệu có số lượng > 0 nhé.');
+      return;
+    }
+    state.packs.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      date: document.getElementById('pk-date').value || todayStr(),
+      outItem: outItem,
+      outQty: outQty,
+      outUnit: outUnit,
+      ingredients: ingredients,
+      note: document.getElementById('pk-note').value.trim()
+    });
+    saveData();
+    resetPackForm();
+    renderAll();
+    alert('Đã đóng set và cập nhật tồn kho!');
+  });
 
   function getSelectedMonth() { return document.getElementById('global-month').value || ''; }
   function matchMonth(dateStr) { var m = getSelectedMonth(); return !m || String(dateStr || '').slice(0, 7) === m; }
@@ -516,7 +623,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function ensure(name, unit) {
       var k = String(name || '').trim().toLowerCase() + '|' + String(unit || '');
       if (!name) return null;
-      if (!map[k]) map[k] = { name: String(name).trim(), unit: unit || '', inQ: 0, outQ: 0, exQ: 0 };
+      if (!map[k]) map[k] = { name: String(name).trim(), unit: unit || '', inQ: 0, packOutQ: 0, packInQ: 0, outQ: 0, exQ: 0 };
       return map[k];
     }
     state.purchases.forEach(function(p) {
@@ -525,8 +632,22 @@ document.addEventListener('DOMContentLoaded', function() {
       if (p.type === 'hang') r.inQ += (Number(p.qty) || 0);
       else if (p.type === 'phatsinh') r.exQ += (Number(p.qty) || 0);
     });
-    state.sales.forEach(function(s) { var r = ensure(s.item, s.unit); if (r) r.outQ += (Number(s.qty) || 0); });
-    return Object.values(map).map(function(r) { r.remain = r.inQ - r.outQ - r.exQ; return r; }).sort(function(a, b) { return a.name.localeCompare(b.name, 'vi'); });
+    state.packs.forEach(function(pk) {
+      var ro = ensure(pk.outItem, pk.outUnit);
+      if (ro) ro.packInQ += (Number(pk.outQty) || 0);
+      (pk.ingredients || []).forEach(function(ing) {
+        var ri = ensure(ing.name, ing.unit);
+        if (ri) ri.packOutQ += (Number(ing.qty) || 0);
+      });
+    });
+    state.sales.forEach(function(s) {
+      var r = ensure(s.item, s.unit);
+      if (r) r.outQ += (Number(s.qty) || 0);
+    });
+    return Object.values(map).map(function(r) {
+      r.remain = r.inQ + r.packInQ - r.packOutQ - r.outQ - r.exQ;
+      return r;
+    }).sort(function(a, b) { return a.name.localeCompare(b.name, 'vi'); });
   }
 
   function typeLabel(t) { return t === 'phukien' ? 'Phụ kiện' : (t === 'phatsinh' ? 'Phát sinh' : 'Hàng nhập'); }
@@ -614,9 +735,26 @@ document.addEventListener('DOMContentLoaded', function() {
   function renderInventory() {
     var q = document.getElementById('inv-search').value.trim().toLowerCase();
     var list = getInventory().filter(function(r) { return !q || r.name.toLowerCase().indexOf(q) > -1; });
-    document.getElementById('inv-tbody').innerHTML = list.length === 0 ? '<tr><td colspan="5" class="empty">Chưa có dữ liệu tồn kho.</td></tr>' : list.map(function(r) {
-      return '<tr><td><strong>' + esc(r.name) + '</strong></td><td>' + fmtNum(r.inQ) + ' ' + esc(r.unit) + '</td><td>' + fmtNum(r.outQ) + ' ' + esc(r.unit) + '</td><td>' + fmtNum(r.exQ) + ' ' + esc(r.unit) + '</td><td class="' + (r.remain <= 0 ? 'inv-low' : 'inv-ok') + '">' + fmtNum(r.remain) + ' ' + esc(r.unit) + '</td></tr>';
+    document.getElementById('inv-tbody').innerHTML = list.length === 0 ? '<tr><td colspan="6" class="empty">Chưa có dữ liệu tồn kho.</td></tr>' : list.map(function(r) {
+      var packText = '-';
+      if (r.packInQ > 0 && r.packOutQ > 0) packText = '+' + fmtNum(r.packInQ) + ' / -' + fmtNum(r.packOutQ);
+      else if (r.packInQ > 0) packText = '+' + fmtNum(r.packInQ) + ' ' + esc(r.unit);
+      else if (r.packOutQ > 0) packText = '-' + fmtNum(r.packOutQ) + ' ' + esc(r.unit);
+      return '<tr><td><strong>' + esc(r.name) + '</strong></td><td>' + fmtNum(r.inQ) + ' ' + esc(r.unit) + '</td><td>' + packText + '</td><td>' + fmtNum(r.outQ) + ' ' + esc(r.unit) + '</td><td>' + fmtNum(r.exQ) + ' ' + esc(r.unit) + '</td><td class="' + (r.remain <= 0 ? 'inv-low' : 'inv-ok') + '">' + fmtNum(r.remain) + ' ' + esc(r.unit) + '</td></tr>';
     }).join('');
+
+    var pl = document.getElementById('pack-list');
+    pl.innerHTML = state.packs.length === 0 ? '<div class="empty">Chưa có đợt đóng set nào.</div>' : state.packs.map(function(pk) {
+      var ingStr = (pk.ingredients || []).map(function(i) { return esc(i.name) + ': ' + fmtNum(i.qty) + ' ' + esc(i.unit); }).join(' • ');
+      return '<div class="list-item"><div class="item-top"><div><p class="item-title">+' + fmtNum(pk.outQty) + ' ' + esc(pk.outUnit) + ' ' + esc(pk.outItem) + '</p><p class="item-sub">' + pk.date + ' • Trừ: ' + ingStr + (pk.note ? '<br/>Ghi chú: ' + esc(pk.note) : '') + '</p></div><button type="button" class="btn-small btn-del btn-pk-del" data-id="' + pk.id + '">Xoá</button></div></div>';
+    }).join('');
+    pl.querySelectorAll('.btn-pk-del').forEach(function(b) {
+      b.addEventListener('click', function() {
+        if (!confirm('Xoá đợt đóng set này? (Số lượng tồn kho sẽ được hoàn lại)')) return;
+        state.packs = state.packs.filter(function(i) { return i.id !== b.getAttribute('data-id'); });
+        saveData(); renderAll();
+      });
+    });
   }
 
   function renderCustomers() {
@@ -644,6 +782,7 @@ document.addEventListener('DOMContentLoaded', function() {
     var set = {}; DEFAULT_ITEMS.forEach(function(n) { set[n] = true; });
     state.purchases.forEach(function(p) { if (p.item) set[p.item] = true; });
     state.sales.forEach(function(s) { if (s.item) set[s.item] = true; });
+    state.packs.forEach(function(pk) { if (pk.outItem) set[pk.outItem] = true; });
     document.getElementById('item-datalist').innerHTML = Object.keys(set).map(function(n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
     document.getElementById('customer-datalist').innerHTML = getCustomers(false).map(function(c) { return '<option value="' + esc(c.name) + '"></option>'; }).join('');
     renderDashboard(); renderPurchases(); renderSales(); renderInventory(); renderCustomers();
@@ -654,7 +793,8 @@ document.addEventListener('DOMContentLoaded', function() {
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.purchases.map(function(p) { return { 'Ngày': p.date, 'Loại': typeLabel(p.type), 'Tên hàng': p.item, 'NCC': p.supplier, 'Số lượng/KL': p.qty, 'Đơn vị': p.unit || '', 'Đơn giá': p.price, 'Đơn vị giá': pUnitLabel(p.punit || p.unit || 'kg'), 'Thành tiền': p.total, 'Trạng thái': p.status==='paid'?'Đã trả':'Chưa trả', 'Ghi chú': p.note }; })), 'Nhap_Hang');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.sales.map(function(s) { var st = s.shipType || 'self'; return { 'Ngày': s.date, 'Khách hàng': s.customer, 'SĐT': s.phone, 'Địa chỉ': s.address, 'Sản phẩm': s.item, 'Số lượng/KL': s.qty, 'Đơn vị': s.unit || '', 'Đơn giá': s.price, 'Đơn vị giá': pUnitLabel(s.punit || s.unit || 'kg'), 'Phụ thu/Mua hộ': Number(s.extraFee) || 0, 'Giảm giá/Bớt khách': Number(s.discount) || 0, 'Hình thức ship': st==='ext'?'Ship ngoài':'Tự ship', 'Tiền tự ship': st==='self'?(Number(s.ship)||0):0, 'Tiền ship ngoài': st==='ext'?(Number(s.ship)||0):0, 'Tổng tiền bán': s.total, 'Trạng thái': s.status==='paid'?'Đã thu':'Khách nợ', 'Ghi chú': s.note }; })), 'Ban_Hang');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(getInventory().map(function(r) { return { 'Món hàng': r.name, 'Đơn vị': r.unit, 'Đã nhập': r.inQ, 'Đã bán': r.outQ, 'Phát sinh': r.exQ, 'Còn lại': r.remain }; })), 'Ton_Kho');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(getInventory().map(function(r) { return { 'Món hàng': r.name, 'Đơn vị': r.unit, 'Đã nhập': r.inQ, 'Đóng set (+)': r.packInQ, 'Đóng set (-)': r.packOutQ, 'Đã bán': r.outQ, 'Phát sinh': r.exQ, 'Còn lại': r.remain }; })), 'Ton_Kho');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.packs.map(function(pk) { return { 'Ngày': pk.date, 'Set thành phẩm': pk.outItem, 'SL': pk.outQty, 'Đơn vị': pk.outUnit, 'Nguyên liệu trừ': (pk.ingredients||[]).map(function(i){return i.name+': '+i.qty+i.unit;}).join(', '), 'Ghi chú': pk.note }; })), 'Dong_Set');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(getCustomers(false).map(function(c) { return { 'Khách hàng': c.name, 'SĐT': c.phone, 'Địa chỉ': c.address, 'Số đơn': c.orders.length, 'Tổng mua': c.totalSpent, 'Đang nợ': c.debt }; })), 'Khach_Hang');
     XLSX.writeFile(wb, 'so-ban-hang-muoi-' + todayStr() + '.xlsx');
   }
@@ -664,11 +804,11 @@ document.addEventListener('DOMContentLoaded', function() {
   document.getElementById('btn-export-json').addEventListener('click', function() { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'backup-so-muoi-' + todayStr() + '.json'; a.click(); });
   document.getElementById('input-import-json').addEventListener('change', function(e) {
     var f = e.target.files[0]; if (!f) return;
-    var r = new FileReader(); r.onload = function(ev) { try { var p = JSON.parse(ev.target.result); state.purchases = Array.isArray(p.purchases)?p.purchases:[]; state.sales = Array.isArray(p.sales)?p.sales:[]; saveData(); renderAll(); alert('Đã khôi phục!'); } catch (err) { alert('File lỗi.'); } }; r.readAsText(f);
+    var r = new FileReader(); r.onload = function(ev) { try { var p = JSON.parse(ev.target.result); state.purchases = Array.isArray(p.purchases)?p.purchases:[]; state.sales = Array.isArray(p.sales)?p.sales:[]; state.packs = Array.isArray(p.packs)?p.packs:[]; saveData(); renderAll(); alert('Đã khôi phục!'); } catch (err) { alert('File lỗi.'); } }; r.readAsText(f);
   });
-  document.getElementById('btn-clear-all').addEventListener('click', function() { if (!confirm('Xoá toàn bộ dữ liệu?')) return; state = { purchases: [], sales: [] }; saveData(); renderAll(); });
+  document.getElementById('btn-clear-all').addEventListener('click', function() { if (!confirm('Xoá toàn bộ dữ liệu?')) return; state = { purchases: [], sales: [], packs: [] }; saveData(); renderAll(); });
 
-  loadData(); document.getElementById('p-date').value = todayStr(); document.getElementById('s-date').value = todayStr(); updateMonthLabel(); renderAll();
+  loadData(); document.getElementById('p-date').value = todayStr(); document.getElementById('s-date').value = todayStr(); resetPackForm(); updateMonthLabel(); renderAll();
 });
 </script>
 </body>
