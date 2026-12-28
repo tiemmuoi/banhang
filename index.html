@@ -293,13 +293,17 @@
             <label>Hình thức ship</label>
             <select id="s-ship-type"><option value="self">Tự ship (cộng tiền bán)</option><option value="ext">Thuê ship ngoài (riêng)</option></select>
           </div>
-          <div><label>Tiền ship (đ)</label><input type="number" id="s-ship" step="any" min="0" value="0" /></div>
+          <div><label>Tiền ship (nghìn đ)</label><input type="number" id="s-ship" step="any" min="0" value="0" placeholder="VD: 30" /></div>
+        </div>
+        <div class="row-2">
+          <div><label>Phụ thu / Mua hộ (nghìn đ)</label><input type="number" id="s-extra-fee" step="any" min="0" value="0" placeholder="VD: 20" /></div>
+          <div><label>Giảm giá / Bớt khách (nghìn đ)</label><input type="number" id="s-discount" step="any" min="0" value="0" placeholder="VD: 10" /></div>
         </div>
         <div>
           <label>Thu tiền</label>
           <select id="s-status"><option value="paid">Khách đã trả</option><option value="unpaid">Khách nợ</option></select>
         </div>
-        <div><label>Ghi chú</label><input type="text" id="s-note" placeholder="Ghi chú thêm..." /></div>
+        <div><label>Ghi chú</label><input type="text" id="s-note" placeholder="Ghi chú thêm (VD: hộp quà mua hộ...)" /></div>
         <div class="col-span-2">
           <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Tổng tính vào tiền bán: <strong id="s-preview" style="color:var(--primary-dark);">0đ</strong></div>
           <button type="submit" class="btn-primary" id="s-submit-btn">Lưu đơn bán</button>
@@ -423,13 +427,16 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   function calcS() {
     var g = calcLineTotal(document.getElementById('s-qty').value, document.getElementById('s-unit').value, document.getElementById('s-price').value, document.getElementById('s-punit').value);
-    var ship = Number(document.getElementById('s-ship').value) || 0;
+    var shipVnd = (Number(document.getElementById('s-ship').value) || 0) * 1000;
+    var extraFeeVnd = (Number(document.getElementById('s-extra-fee').value) || 0) * 1000;
+    var discountVnd = (Number(document.getElementById('s-discount').value) || 0) * 1000;
     var st = document.getElementById('s-ship-type').value;
-    document.getElementById('s-preview').textContent = fmtMoney(st === 'self' ? g + ship : g) + (st === 'ext' && ship > 0 ? ' (Ship ngoài riêng: ' + fmtMoney(ship) + ')' : '');
+    var total = g + extraFeeVnd - discountVnd + (st === 'self' ? shipVnd : 0);
+    document.getElementById('s-preview').textContent = fmtMoney(total) + (st === 'ext' && shipVnd > 0 ? ' (Ship ngoài riêng: ' + fmtMoney(shipVnd) + ')' : '');
   }
   ['p-qty','p-price'].forEach(function(id) { document.getElementById(id).addEventListener('input', calcP); });
   ['p-unit','p-punit'].forEach(function(id) { document.getElementById(id).addEventListener('change', calcP); });
-  ['s-qty','s-price','s-ship'].forEach(function(id) { document.getElementById(id).addEventListener('input', calcS); });
+  ['s-qty','s-price','s-ship','s-extra-fee','s-discount'].forEach(function(id) { document.getElementById(id).addEventListener('input', calcS); });
   ['s-unit','s-punit','s-ship-type'].forEach(function(id) { document.getElementById(id).addEventListener('change', calcS); });
 
   function resetP() {
@@ -444,7 +451,8 @@ document.addEventListener('DOMContentLoaded', function() {
     editingSaleId = null; document.getElementById('sale-form').reset();
     document.getElementById('s-date').value = todayStr(); document.getElementById('s-qty').value = 1;
     document.getElementById('s-punit').value = 'kg';
-    document.getElementById('s-ship').value = 0; document.getElementById('s-ship-type').value = 'self';
+    document.getElementById('s-ship').value = 0; document.getElementById('s-extra-fee').value = 0; document.getElementById('s-discount').value = 0;
+    document.getElementById('s-ship-type').value = 'self';
     document.getElementById('s-form-title').textContent = 'Thêm đơn bán hàng';
     document.getElementById('s-submit-btn').textContent = 'Lưu đơn bán';
     document.getElementById('s-cancel-edit').style.display = 'none'; calcS();
@@ -466,9 +474,13 @@ document.addEventListener('DOMContentLoaded', function() {
     e.preventDefault();
     var qty = Number(document.getElementById('s-qty').value) || 0, unit = document.getElementById('s-unit').value;
     var price = Number(document.getElementById('s-price').value) || 0, punit = document.getElementById('s-punit').value;
-    var ship = Number(document.getElementById('s-ship').value) || 0, st = document.getElementById('s-ship-type').value;
+    var shipVnd = (Number(document.getElementById('s-ship').value) || 0) * 1000;
+    var extraFeeVnd = (Number(document.getElementById('s-extra-fee').value) || 0) * 1000;
+    var discountVnd = (Number(document.getElementById('s-discount').value) || 0) * 1000;
+    var st = document.getElementById('s-ship-type').value;
     var g = calcLineTotal(qty, unit, price, punit);
-    var obj = { id: editingSaleId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), date: document.getElementById('s-date').value || todayStr(), customer: document.getElementById('s-customer').value.trim(), phone: document.getElementById('s-phone').value.trim(), address: document.getElementById('s-address').value.trim(), item: document.getElementById('s-item').value.trim(), qty: qty, unit: unit, price: price, punit: punit, shipType: st, ship: ship, total: st === 'self' ? g + ship : g, status: document.getElementById('s-status').value, note: document.getElementById('s-note').value.trim() };
+    var total = g + extraFeeVnd - discountVnd + (st === 'self' ? shipVnd : 0);
+    var obj = { id: editingSaleId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), date: document.getElementById('s-date').value || todayStr(), customer: document.getElementById('s-customer').value.trim(), phone: document.getElementById('s-phone').value.trim(), address: document.getElementById('s-address').value.trim(), item: document.getElementById('s-item').value.trim(), qty: qty, unit: unit, price: price, punit: punit, shipType: st, ship: shipVnd, extraFee: extraFeeVnd, discount: discountVnd, total: total, status: document.getElementById('s-status').value, note: document.getElementById('s-note').value.trim() };
     if (editingSaleId) { var i = state.sales.findIndex(function(x) { return x.id === editingSaleId; }); if (i !== -1) state.sales[i] = obj; } else state.sales.unshift(obj);
     saveData(); resetS(); renderAll(); alert('Đã lưu đơn bán!');
   });
@@ -587,11 +599,14 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     var el = document.getElementById('sale-list');
     el.innerHTML = list.length === 0 ? '<div class="empty">Chưa có đơn bán hàng nào.</div>' : list.map(function(s) {
-      var ship = Number(s.ship) || 0, st = s.shipType || 'self';
+      var ship = Number(s.ship) || 0, ef = Number(s.extraFee) || 0, dc = Number(s.discount) || 0, st = s.shipType || 'self';
+      var extraText = '';
+      if (ef > 0) extraText += ' + Phụ thu/Mua hộ: ' + fmtMoney(ef);
+      if (dc > 0) extraText += ' − Bớt khách: ' + fmtMoney(dc);
       var si = ship > 0 ? (st === 'ext' ? ' • Ship ngoài: ' + fmtMoney(ship) + ' (riêng)' : ' + Tự ship: ' + fmtMoney(ship)) : '';
-      return '<div class="list-item"><div class="item-top"><div><p class="item-title">' + esc(s.customer) + ' — ' + esc(s.item) + '</p><p class="item-sub">' + s.date + ' • ' + fmtQty(s) + ' × ' + fmtNum(s.price) + ' ' + pUnitLabel(s.punit || s.unit || 'kg') + si + '<br/>' + (s.phone ? esc(s.phone) + ' • ' : '') + (s.address ? esc(s.address) : 'Chưa có địa chỉ') + (s.note ? '<br/>Ghi chú: ' + esc(s.note) : '') + '</p></div><div class="item-price">' + fmtMoney(s.total) + '</div></div><div class="item-bottom"><div style="display:flex;gap:6px;"><span class="badge ' + (s.status==='paid'?'badge-paid':'badge-unpaid') + '">' + (s.status==='paid'?'Đã thu':'Khách nợ') + '</span>' + (st==='ext'&&ship>0?'<span class="badge badge-extship">Ship ngoài</span>':'') + '</div><div class="actions"><button type="button" class="btn-small btn-edit btn-s-edit" data-id="' + s.id + '">Sửa</button><button type="button" class="btn-small btn-pay btn-s-toggle" data-id="' + s.id + '">' + (s.status==='paid'?'Chuyển nợ':'Đã thu') + '</button><button type="button" class="btn-small btn-del btn-s-del" data-id="' + s.id + '">Xoá</button></div></div></div>';
+      return '<div class="list-item"><div class="item-top"><div><p class="item-title">' + esc(s.customer) + ' — ' + esc(s.item) + '</p><p class="item-sub">' + s.date + ' • ' + fmtQty(s) + ' × ' + fmtNum(s.price) + ' ' + pUnitLabel(s.punit || s.unit || 'kg') + extraText + si + '<br/>' + (s.phone ? esc(s.phone) + ' • ' : '') + (s.address ? esc(s.address) : 'Chưa có địa chỉ') + (s.note ? '<br/>Ghi chú: ' + esc(s.note) : '') + '</p></div><div class="item-price">' + fmtMoney(s.total) + '</div></div><div class="item-bottom"><div style="display:flex;gap:6px;"><span class="badge ' + (s.status==='paid'?'badge-paid':'badge-unpaid') + '">' + (s.status==='paid'?'Đã thu':'Khách nợ') + '</span>' + (st==='ext'&&ship>0?'<span class="badge badge-extship">Ship ngoài</span>':'') + '</div><div class="actions"><button type="button" class="btn-small btn-edit btn-s-edit" data-id="' + s.id + '">Sửa</button><button type="button" class="btn-small btn-pay btn-s-toggle" data-id="' + s.id + '">' + (s.status==='paid'?'Chuyển nợ':'Đã thu') + '</button><button type="button" class="btn-small btn-del btn-s-del" data-id="' + s.id + '">Xoá</button></div></div></div>';
     }).join('');
-    el.querySelectorAll('.btn-s-edit').forEach(function(b) { b.addEventListener('click', function() { var x = state.sales.find(function(i) { return i.id === b.getAttribute('data-id'); }); if (!x) return; editingSaleId = x.id; document.getElementById('s-date').value = x.date; document.getElementById('s-customer').value = x.customer; document.getElementById('s-phone').value = x.phone || ''; document.getElementById('s-address').value = x.address || ''; document.getElementById('s-item').value = x.item; document.getElementById('s-qty').value = x.qty; document.getElementById('s-unit').value = x.unit || 'g'; document.getElementById('s-price').value = x.price; document.getElementById('s-punit').value = (['g','kg','lít','set','hộp','chai','túi','thùng'].indexOf(x.punit) > -1) ? x.punit : 'kg'; document.getElementById('s-ship-type').value = x.shipType || 'self'; document.getElementById('s-ship').value = x.ship || 0; document.getElementById('s-status').value = x.status; document.getElementById('s-note').value = x.note || ''; document.getElementById('s-form-title').textContent = 'Đang sửa đơn bán'; document.getElementById('s-submit-btn').textContent = 'Cập nhật đơn'; document.getElementById('s-cancel-edit').style.display = 'inline-block'; calcS(); window.scrollTo({ top: 0, behavior: 'smooth' }); }); });
+    el.querySelectorAll('.btn-s-edit').forEach(function(b) { b.addEventListener('click', function() { var x = state.sales.find(function(i) { return i.id === b.getAttribute('data-id'); }); if (!x) return; editingSaleId = x.id; document.getElementById('s-date').value = x.date; document.getElementById('s-customer').value = x.customer; document.getElementById('s-phone').value = x.phone || ''; document.getElementById('s-address').value = x.address || ''; document.getElementById('s-item').value = x.item; document.getElementById('s-qty').value = x.qty; document.getElementById('s-unit').value = x.unit || 'g'; document.getElementById('s-price').value = x.price; document.getElementById('s-punit').value = (['g','kg','lít','set','hộp','chai','túi','thùng'].indexOf(x.punit) > -1) ? x.punit : 'kg'; document.getElementById('s-ship-type').value = x.shipType || 'self'; document.getElementById('s-ship').value = (Number(x.ship) || 0) / 1000; document.getElementById('s-extra-fee').value = (Number(x.extraFee) || 0) / 1000; document.getElementById('s-discount').value = (Number(x.discount) || 0) / 1000; document.getElementById('s-status').value = x.status; document.getElementById('s-note').value = x.note || ''; document.getElementById('s-form-title').textContent = 'Đang sửa đơn bán'; document.getElementById('s-submit-btn').textContent = 'Cập nhật đơn'; document.getElementById('s-cancel-edit').style.display = 'inline-block'; calcS(); window.scrollTo({ top: 0, behavior: 'smooth' }); }); });
     el.querySelectorAll('.btn-s-toggle').forEach(function(b) { b.addEventListener('click', function() { var x = state.sales.find(function(i) { return i.id === b.getAttribute('data-id'); }); if (x) { x.status = x.status==='paid'?'unpaid':'paid'; saveData(); renderAll(); } }); });
     el.querySelectorAll('.btn-s-del').forEach(function(b) { b.addEventListener('click', function() { if (!confirm('Xoá đơn bán này?')) return; state.sales = state.sales.filter(function(i) { return i.id !== b.getAttribute('data-id'); }); saveData(); renderAll(); }); });
   }
@@ -638,7 +653,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (typeof XLSX === 'undefined') { alert('Đang tải thư viện Excel. Đợi vài giây rồi bấm lại nhé.'); return; }
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.purchases.map(function(p) { return { 'Ngày': p.date, 'Loại': typeLabel(p.type), 'Tên hàng': p.item, 'NCC': p.supplier, 'Số lượng/KL': p.qty, 'Đơn vị': p.unit || '', 'Đơn giá': p.price, 'Đơn vị giá': pUnitLabel(p.punit || p.unit || 'kg'), 'Thành tiền': p.total, 'Trạng thái': p.status==='paid'?'Đã trả':'Chưa trả', 'Ghi chú': p.note }; })), 'Nhap_Hang');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.sales.map(function(s) { var st = s.shipType || 'self'; return { 'Ngày': s.date, 'Khách hàng': s.customer, 'SĐT': s.phone, 'Địa chỉ': s.address, 'Sản phẩm': s.item, 'Số lượng/KL': s.qty, 'Đơn vị': s.unit || '', 'Đơn giá': s.price, 'Đơn vị giá': pUnitLabel(s.punit || s.unit || 'kg'), 'Hình thức ship': st==='ext'?'Ship ngoài':'Tự ship', 'Tiền tự ship': st==='self'?(Number(s.ship)||0):0, 'Tiền ship ngoài': st==='ext'?(Number(s.ship)||0):0, 'Tổng tiền bán': s.total, 'Trạng thái': s.status==='paid'?'Đã thu':'Khách nợ', 'Ghi chú': s.note }; })), 'Ban_Hang');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.sales.map(function(s) { var st = s.shipType || 'self'; return { 'Ngày': s.date, 'Khách hàng': s.customer, 'SĐT': s.phone, 'Địa chỉ': s.address, 'Sản phẩm': s.item, 'Số lượng/KL': s.qty, 'Đơn vị': s.unit || '', 'Đơn giá': s.price, 'Đơn vị giá': pUnitLabel(s.punit || s.unit || 'kg'), 'Phụ thu/Mua hộ': Number(s.extraFee) || 0, 'Giảm giá/Bớt khách': Number(s.discount) || 0, 'Hình thức ship': st==='ext'?'Ship ngoài':'Tự ship', 'Tiền tự ship': st==='self'?(Number(s.ship)||0):0, 'Tiền ship ngoài': st==='ext'?(Number(s.ship)||0):0, 'Tổng tiền bán': s.total, 'Trạng thái': s.status==='paid'?'Đã thu':'Khách nợ', 'Ghi chú': s.note }; })), 'Ban_Hang');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(getInventory().map(function(r) { return { 'Món hàng': r.name, 'Đơn vị': r.unit, 'Đã nhập': r.inQ, 'Đã bán': r.outQ, 'Phát sinh': r.exQ, 'Còn lại': r.remain }; })), 'Ton_Kho');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(getCustomers(false).map(function(c) { return { 'Khách hàng': c.name, 'SĐT': c.phone, 'Địa chỉ': c.address, 'Số đơn': c.orders.length, 'Tổng mua': c.totalSpent, 'Đang nợ': c.debt }; })), 'Khach_Hang');
     XLSX.writeFile(wb, 'so-ban-hang-muoi-' + todayStr() + '.xlsx');
