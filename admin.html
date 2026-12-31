@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<!-- Muối Admin (bản chuẩn - dự án Firebase: tiem-muoi) | 2026-12-30 -->
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Muối Admin — Quản Lý Sản Phẩm &amp; Giá Vốn</title>
+  <meta name="theme-color" content="#7A3E2D" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- SheetJS for Excel .xlsx Import/Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #F6F1E9;
+      --surface: #FFFFFF;
+      --surface-soft: #EFE7DA;
+      --surface-calc: #F5EFE6;
+      --border: #DFD4C3;
+      --border-strong: #C9BAA4;
+      --primary: #7A3E2D;
+      --primary-dark: #5F2F21;
+      --primary-light: #F3E6E1;
+      --bronze: #8E6B3E;
+      --text: #2B2520;
+      --muted: #6E655D;
+      --green-bg: #E7F3EB;
+      --green-tx: #1E6B38;
+      --amber-bg: #FFF3E0;
+      --amber-tx: #9A5B13;
+      --red-bg: #FCE8E6;
+      --red-tx: #B3261E;
+      --grey-bg: #EFECE8;
+      --grey-tx: #5E564E;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 10px rgba(43, 37, 32, 0.06);
+      --shadow-lg: 0 12px 32px rgba(43, 37, 32, 0.16);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+    }
+    button { cursor: pointer; border: none; background: none; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* ===== LOGIN SCREEN ===== */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #FBF7F0 0%, #EFE5D5 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow-lg);
+    }
+    .brand-mark {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 22px;
+      margin: 0 auto 12px;
+      letter-spacing: -0.5px;
+    }
+    .login-title {
+      text-align: center;
+      font-size: 20px; font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 4px;
+    }
+    .login-sub {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 22px;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px; font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #FFFDFB;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(122, 62, 45, 0.12);
+    }
+    .textarea { resize: vertical; min-height: 68px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      transition: background 0.15s, transform 0.08s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-soft { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-soft:hover { background: #E7DCCB; }
+    .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-outline:hover { background: var(--primary-light); }
+    .btn-danger { background: var(--red-bg); color: var(--red-tx); border: 1px solid #F2C6C2; }
+    .btn-success { background: var(--green-bg); color: var(--green-tx); border: 1px solid #C2E0CC; }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 8px; }
+    .btn-full { width: 100%; }
+
+    .err-box {
+      background: var(--red-bg);
+      color: var(--red-tx);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 12px;
+      border: 1px solid #F2C6C2;
+      display: none;
+    }
+    .warn-box {
+      background: var(--amber-bg);
+      color: var(--amber-tx);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      border: 1px solid #F0D5AC;
+    }
+    .ok-box {
+      background: var(--green-bg);
+      color: var(--green-tx);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      border: 1px solid #C2E0CC;
+    }
+
+    /* ===== APP SHELL ===== */
+    .hidden { display: none !important; }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 1px 6px rgba(43,37,32,0.04);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar-logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--primary); color: #fff;
+      font-weight: 700; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .topbar-title { font-weight: 700; font-size: 15px; color: var(--primary); white-space: nowrap; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 99px;
+      font-size: 11.5px; font-weight: 600;
+      background: var(--surface-soft); color: var(--muted);
+      white-space: nowrap;
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #9E958C; }
+    .sync-pill.online { background: var(--green-bg); color: var(--green-tx); }
+    .sync-pill.online .sync-dot { background: #1E8E4B; }
+    .sync-pill.syncing { background: var(--amber-bg); color: var(--amber-tx); }
+    .sync-pill.syncing .sync-dot { background: #D97706; }
+    .sync-pill.error { background: var(--red-bg); color: var(--red-tx); }
+    .sync-pill.error .sync-dot { background: #C5221F; }
+
+    /* Desktop nav inside topbar */
+    .desktop-nav { display: none; gap: 4px; }
+    .nav-tab {
+      padding: 7px 14px; border-radius: 8px;
+      font-weight: 600; font-size: 13px;
+      color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-tab:hover { background: var(--surface-soft); color: var(--text); }
+    .nav-tab.active { background: var(--primary-light); color: var(--primary); }
+
+    /* Mobile bottom nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 10px rgba(43,37,32,0.05);
+    }
+    .bnav-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 5px 2px; border-radius: 8px;
+      color: var(--muted); font-size: 11px; font-weight: 600;
+    }
+    .bnav-btn .ico { font-size: 18px; line-height: 1.1; }
+    .bnav-btn.active { color: var(--primary); background: var(--primary-light); }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 14px 92px;
+    }
+
+    @media (min-width: 820px) {
+      .desktop-nav { display: flex; }
+      .bottom-nav { display: none; }
+      .container { padding: 20px 24px 40px; }
+    }
+
+    /* ===== KPI STRIP ===== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 20px; font-weight: 700; color: var(--primary); margin-top: 2px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); }
+
+    /* ===== TOOLBAR & CHIPS ===== */
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin-bottom: 10px;
+    }
+    .search-box { flex: 1 1 220px; position: relative; }
+    .search-box input { padding-left: 34px; }
+    .search-ico {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); font-size: 14px; pointer-events: none;
+    }
+    .chips-row {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+      margin-bottom: 10px; scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 6px 12px; border-radius: 99px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 600; color: var(--muted);
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .chip.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+
+    /* ===== PRODUCT CARDS ===== */
+    .products-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 960px) {
+      .products-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .prod-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .prod-head { display: flex; gap: 12px; align-items: flex-start; }
+    .prod-thumb {
+      width: 64px; height: 64px; border-radius: 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      object-fit: cover; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; color: var(--bronze);
+      overflow: hidden;
+    }
+    .prod-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prod-meta { flex: 1; min-width: 0; }
+    .prod-cat {
+      display: inline-block;
+      font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 6px;
+      background: var(--surface-soft); color: var(--bronze);
+      margin-bottom: 3px;
+    }
+    .prod-name {
+      font-size: 15.5px; font-weight: 700; color: var(--text);
+      margin: 0 0 3px;
+      overflow-wrap: break-word;
+    }
+    .prod-sub {
+      font-size: 11.5px; color: var(--muted);
+      display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    /* Variant rows inside card */
+    .variant-list { display: flex; flex-direction: column; gap: 7px; }
+    .variant-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .v-left { min-width: 140px; flex: 1; }
+    .v-qty { font-weight: 700; font-size: 13.5px; color: var(--text); }
+    .v-pack { font-size: 11.5px; color: var(--muted); }
+    .v-money {
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .money-pill {
+      padding: 2px 7px; border-radius: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .money-pill.sell { font-weight: 700; color: var(--primary); background: var(--primary-light); border-color: #E7CFC7; }
+    .money-pill.profit-pos { font-weight: 700; color: var(--green-tx); background: var(--green-bg); border-color: #C2E0CC; }
+    .money-pill.profit-neg { font-weight: 700; color: var(--red-tx); background: var(--red-bg); border-color: #F2C6C2; }
+    .money-pill.lh { color: var(--amber-tx); background: var(--amber-bg); border-color: #F0D5AC; font-weight: 600; }
+    .v-actions { display: flex; align-items: center; gap: 6px; }
+    .status-select {
+      padding: 4px 8px; border-radius: 7px; font-size: 12px; font-weight: 700;
+      border: 1px solid transparent; cursor: pointer; outline: none;
+    }
+    .st-san { background: var(--green-bg); color: var(--green-tx); }
+    .st-pre { background: var(--amber-bg); color: var(--amber-tx); }
+    .st-het { background: var(--red-bg); color: var(--red-tx); }
+    .st-an  { background: var(--grey-bg); color: var(--grey-tx); }
+    .stepper {
+      display: inline-flex; align-items: center;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 7px; overflow: hidden;
+    }
+    .stepper button {
+      width: 26px; height: 26px; font-weight: 700; font-size: 15px;
+      color: var(--primary); display: flex; align-items: center; justify-content: center;
+    }
+    .stepper button:hover { background: var(--surface-soft); }
+    .stepper span {
+      min-width: 28px; text-align: center; font-weight: 700; font-size: 12.5px;
+    }
+
+    /* ===== TABLES & CARDS ===== */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .panel-title {
+      font-size: 15.5px; font-weight: 700; color: var(--primary);
+      margin: 0 0 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; min-width: 780px; background: var(--surface); }
+    th {
+      background: var(--primary); color: #fff;
+      font-size: 12px; font-weight: 600;
+      padding: 9px 10px; text-align: left; white-space: nowrap;
+      position: sticky; top: 0;
+    }
+    th.internal { background: #4A4640; }
+    th.calc { background: var(--bronze); }
+    td {
+      padding: 8px 10px; border-bottom: 1px solid var(--border);
+      font-size: 12.5px; vertical-align: middle;
+    }
+    tr:nth-child(even) td { background: #FAF7F2; }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+    td.calc-cell { background: var(--surface-calc) !important; font-weight: 700; color: #5A4022; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 99px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .badge-zero { background: var(--amber-bg); color: var(--amber-tx); }
+
+    /* ===== MODAL ===== */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(43, 37, 32, 0.52);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 0;
+    }
+    @media (min-width: 680px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+    }
+    .modal {
+      background: var(--surface);
+      width: 100%; max-width: 720px;
+      max-height: 92vh;
+      border-radius: 18px 18px 0 0;
+      display: flex; flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    @media (min-width: 680px) {
+      .modal { border-radius: 18px; }
+    }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #FBF7F0;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; color: var(--primary); }
+    .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 12px 18px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #FBF7F0; flex-wrap: wrap;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 560px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (min-width: 560px) { .grid-3 { grid-template-columns: 1fr 1fr 1fr; } }
+
+    .var-edit-box {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: var(--bg);
+      margin-bottom: 10px;
+    }
+    .var-edit-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; font-weight: 700; font-size: 13px; color: var(--primary);
+    }
+    .img-upload-box {
+      display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+      padding: 12px; border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm); background: #FCF9F4;
+    }
+    .img-preview {
+      width: 78px; height: 78px; border-radius: 10px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      font-size: 26px; flex-shrink: 0;
+    }
+    .img-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Customer preview card */
+    .cust-preview-card {
+      max-width: 340px; margin: 0 auto;
+      border: 1px solid var(--border); border-radius: 16px;
+      background: #FFFDF9; overflow: hidden; box-shadow: var(--shadow);
+    }
+    .cust-preview-img {
+      height: 180px; background: var(--surface-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 46px; color: var(--bronze);
+    }
+    .cust-preview-img img { width: 100%; height: 100%; object-fit: cover; }
+    .cust-preview-body { padding: 14px; }
+
+    /* Code snippet box */
+    .code-box {
+      background: #231F1B; color: #F5EFE6;
+      padding: 12px; border-radius: var(--radius-sm);
+      font-family: 'Consolas', 'Menlo', monospace;
+      font-size: 11.5px; line-height: 1.5;
+      overflow-x: auto; white-space: pre;
+      max-height: 260px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      z-index: 90; display: flex; flex-direction: column; gap: 6px;
+      pointer-events: none; width: max-content; max-width: 92vw;
+    }
+    .toast {
+      background: #2B2520; color: #FFFDF9;
+      padding: 9px 16px; border-radius: 99px;
+      font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+    .toast.ok { background: #1E6B38; }
+    .toast.err { background: #B3261E; }
+    .toast.warn { background: #9A5B13; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .calc-readonly {
+      background: var(--surface-calc);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-weight: 700; color: #5A4022;
+    }
+  </style>
+</head>
+<body>
+
+<div id="toastWrap" class="toast-wrap"></div>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="brand-mark">M</div>
+    <h1 class="login-title">Muối Admin</h1>
+    <p class="login-sub">Quản trị sản phẩm, giá vốn &amp; đồng bộ Tiệm Muối</p>
+
+    <div id="loginError" class="err-box"></div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginEmail">Email chủ tiệm (đã tạo trong Firebase Authentication)</label>
+        <input id="loginEmail" type="email" class="input" placeholder="ten@gmail.com" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="loginPass">Mật khẩu</label>
+        <input id="loginPass" type="password" class="input" placeholder="••••••••" autocomplete="current-password" required />
+      </div>
+      <button id="loginBtn" type="submit" class="btn btn-primary btn-full">Đăng nhập</button>
+    </form>
+
+    <div style="margin-top:16px; text-align:center;">
+      <button id="offlineDemoBtn" class="btn btn-soft btn-sm" style="width:100%;">Mở tạm ngoại tuyến (chưa kết nối Firebase)</button>
+      <p class="muted" style="margin:8px 0 0; font-size:11.5px;">Chế độ ngoại tuyến chỉ lưu trên máy này để xem thử; đăng nhập để đồng bộ sang Web khách &amp; Sổ Muối.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="appShell" class="hidden">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-logo">M</div>
+      <div>
+        <div class="topbar-title">Muối Admin</div>
+      </div>
+      <span id="syncPill" class="sync-pill"><span class="sync-dot"></span><span id="syncText">Chưa kết nối</span></span>
+    </div>
+
+    <nav class="desktop-nav">
+      <button class="nav-tab active" data-tab="products">Sản phẩm</button>
+      <button class="nav-tab" data-tab="packaging">Kho bao bì</button>
+      <button class="nav-tab" data-tab="table">Bảng giá &amp; Excel</button>
+      <button class="nav-tab" data-tab="sync">Đồng bộ</button>
+    </nav>
+
+    <button id="quickAddTopBtn" class="btn btn-primary btn-sm">+ Thêm món</button>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: PRODUCTS -->
+    <section id="tab-products">
+      <div id="firstSeedBanner" class="warn-box hidden" style="margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+        <div><strong>Kho Firebase hiện đang trống!</strong> Bấm nút bên cạnh để đẩy sẵn toàn bộ 45 món (62 mức định lượng) &amp; 10 loại bao bì lên Firebase một lần.</div>
+        <button id="bannerSeedBtn" class="btn btn-primary btn-sm">Đẩy 45 món lên Firebase ngay</button>
+      </div>
+
+      <div class="kpi-grid" id="kpiStrip"></div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="search-ico">🔍</span>
+          <input id="searchInput" type="text" class="input" placeholder="Tìm tên món, định lượng, bao bì..." />
+        </div>
+        <select id="statusFilter" class="select" style="width:auto; min-width:140px;">
+          <option value="all">Tất cả trạng thái</option>
+          <option value="Sẵn hàng">Sẵn hàng</option>
+          <option value="Pre-order">Pre-order</option>
+          <option value="Hết hàng">Hết hàng</option>
+          <option value="Tạm ẩn">Tạm ẩn</option>
+          <option value="lienhe">Giá: Liên hệ</option>
+        </select>
+        <button id="addProductBtn" class="btn btn-primary">+ Thêm món mới</button>
+      </div>
+
+      <div class="chips-row" id="catChips"></div>
+      <div id="productsGrid" class="products-grid"></div>
+      <div id="emptyProducts" class="panel hidden" style="text-align:center; color:var(--muted);">Không tìm thấy món nào khớp bộ lọc.</div>
+    </section>
+
+    <!-- TAB 2: PACKAGING -->
+    <section id="tab-packaging" class="hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Kho bao bì (tự tính lại dây chuyền toàn bộ món)</span>
+          <button id="addPackBtn" class="btn btn-primary btn-sm">+ Thêm loại bao bì</button>
+        </div>
+        <p class="muted" style="margin:0 0 12px;">Khi sửa giá nhập 1 loại hộp/túi tại đây, toàn bộ sản phẩm đang dùng loại đó sẽ tự động tính lại <strong>Tổng vốn (+ BB)</strong> và <strong>Lãi dự kiến</strong>.</p>
+        <div id="zeroPackAlert" class="warn-box hidden" style="margin-bottom:12px;"></div>
+        <div id="packList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TABLE & EXCEL -->
+    <section id="tab-table" class="hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Bảng tổng hợp giá &amp; Xuất / Nhập Excel</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="exportXlsxBtn" class="btn btn-primary btn-sm">⬇ Xuất Excel (.xlsx)</button>
+            <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+              ⬆ Nhập Excel (.xlsx)
+              <input id="importXlsxInput" type="file" accept=".xlsx,.xls" class="hidden" />
+            </label>
+            <button id="exportJsonBtn" class="btn btn-outline btn-sm">Sao lưu JSON</button>
+          </div>
+        </div>
+        <div class="toolbar" style="margin-top:8px;">
+          <select id="tableFilter" class="select" style="width:auto; min-width:190px;">
+            <option value="all">Hiện tất cả mức bán</option>
+            <option value="priced">Chỉ hiện món đã có giá</option>
+            <option value="lienhe">Chỉ hiện món Liên hệ</option>
+            <option value="lowprofit">Cảnh báo lãi thấp (&le; 10k)</option>
+          </select>
+          <span id="tableCountNote" class="muted"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Danh mục</th>
+                <th>Tên món</th>
+                <th>Định lượng</th>
+                <th>Bao bì</th>
+                <th class="internal num">Giá nhập (k)</th>
+                <th class="internal num">Bao bì (k)</th>
+                <th class="calc num">Tổng vốn (k)</th>
+                <th class="num">Giá bán (k)</th>
+                <th class="calc num">Lãi (k)</th>
+                <th>Trạng thái</th>
+                <th>Tồn</th>
+              </tr>
+            </thead>
+            <tbody id="priceTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SYNC & SETTINGS -->
+    <section id="tab-sync" class="hidden">
+      <div class="panel">
+        <div class="panel-title"><span>Trạng thái đồng bộ Firebase</span></div>
+        <div id="syncInfoBox" style="font-size:13px; margin-bottom:12px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="pullCloudBtn" class="btn btn-soft">↻ Tải lại từ Firebase</button>
+          <button id="pushAllCloudBtn" class="btn btn-primary">⬆ Đẩy toàn bộ lên Firebase</button>
+          <button id="restoreSeedBtn" class="btn btn-outline">Khôi phục 45 món gốc</button>
+          <button id="logoutBtn" class="btn btn-danger">Đăng xuất</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>Cài đặt hiển thị Web khách</span></div>
+        <div class="field" style="display:flex; align-items:center; gap:10px;">
+          <input id="optAutoOut" type="checkbox" style="width:18px; height:18px;" />
+          <label for="optAutoOut" style="margin:0; font-size:13.5px; color:var(--text);">Tự chuyển sang <strong>Hết hàng</strong> khi trừ tồn kho về 0</label>
+        </div>
+        <div class="field" style="display:flex; align-items:center; gap:10px;">
+          <input id="optShowStock" type="checkbox" style="width:18px; height:18px;" />
+          <label for="optShowStock" style="margin:0; font-size:13.5px; color:var(--text);">Cho phép Web khách hiển thị số lượng còn lại</label>
+        </div>
+        <div class="field" style="max-width:260px;">
+          <label for="optZalo">Số Zalo nhận đơn (hiển thị bên web khách)</label>
+          <input id="optZalo" type="text" class="input" placeholder="0356924858" />
+        </div>
+        <button id="saveSettingsBtn" class="btn btn-primary btn-sm">Lưu cài đặt</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>Khóa bảo mật khuyên dùng cho Firebase</span></div>
+        <div class="warn-box" style="margin-bottom:10px;">
+          <strong>Quan trọng:</strong> Trong Firebase → <em>Authentication → Sign-in method</em>, hãy <strong>tắt (Disable) Google</strong> để người ngoài không thể đăng nhập bằng Gmail cá nhân của họ. Sau đó có thể cập nhật <em>Firestore → Rules</em> khóa theo đúng email của bạn:
+        </div>
+        <div class="code-box" id="rulesSnippet"></div>
+        <button class="btn btn-soft btn-sm" style="margin-top:8px;" onclick="window.copyEl('rulesSnippet')">Sao chép Rules</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>Đoạn mã nối sang Web khách (tiemmuoi.github.io)</span></div>
+        <p class="muted" style="margin:0 0 8px;">Web khách chỉ đọc ngăn <code>public_products</code> — không bao giờ thấy giá nhập, bao bì hay lãi.</p>
+        <div class="code-box" id="clientSnippet"></div>
+        <button class="btn btn-soft btn-sm" style="margin-top:8px;" onclick="window.copyEl('clientSnippet')">Sao chép mã đọc menu</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>Đoạn mã nối sang Sổ Muối (trừ tồn kho tự động)</span></div>
+        <p class="muted" style="margin:0 0 8px;">Khi Sổ Muối chốt đơn, gọi hàm này (sau khi chủ tiệm đã đăng nhập) để trừ tồn kho và tự đồng bộ sang web khách.</p>
+        <div class="code-box" id="soMuoiSnippet"></div>
+        <button class="btn btn-soft btn-sm" style="margin-top:8px;" onclick="window.copyEl('soMuoiSnippet')">Sao chép hàm trừ kho</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-tab="products"><span class="ico">🧺</span>Sản phẩm</button>
+    <button class="bnav-btn" data-tab="packaging"><span class="ico">📦</span>Bao bì</button>
+    <button class="bnav-btn" data-tab="table"><span class="ico">📊</span>Excel</button>
+    <button class="bnav-btn" data-tab="sync"><span class="ico">☁️</span>Đồng bộ</button>
+  </nav>
+</div>
+
+<!-- ===== PRODUCT EDITOR MODAL ===== -->
+<div id="prodModalBackdrop" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="prodModalTitle">Chỉnh sửa món</h3>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button id="toggleCustPreviewBtn" class="btn btn-outline btn-sm">👁 Xem như khách</button>
+        <button id="closeProdModalBtn" class="btn btn-soft btn-sm">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="prodModalBody">
+      <!-- Form View -->
+      <div id="prodEditForm">
+        <div class="field">
+          <label>Ảnh sản phẩm (tự nén nhẹ cho web &lt; ~120 KB)</label>
+          <div class="img-upload-box">
+            <div class="img-preview" id="editImgPreview">🍲</div>
+            <div style="flex:1; min-width:180px;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+                <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                  📷 Ảnh 1 (từ máy)
+                  <input id="editImgFile" type="file" accept="image/*" class="hidden" />
+                </label>
+                <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+                  + Ảnh 2
+                  <input id="editImgFile2" type="file" accept="image/*" class="hidden" />
+                </label>
+                <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+                  + Ảnh 3
+                  <input id="editImgFile3" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="clearImgBtn" type="button" class="btn btn-soft btn-sm">Xóa ảnh</button>
+              </div>
+              <input id="editImgUrl" type="text" class="input" placeholder="Ảnh 1 (chính): dán link ảnh (https://...)" style="font-size:12.5px; padding:7px 10px; margin-bottom:5px;" />
+              <div class="grid-2" style="gap:6px;">
+                <input id="editImgUrl2" type="text" class="input" placeholder="Ảnh 2 (lướt sang phải): link https://..." style="font-size:12px; padding:6px 9px;" />
+                <input id="editImgUrl3" type="text" class="input" placeholder="Ảnh 3: link https://..." style="font-size:12px; padding:6px 9px;" />
+              </div>
+              <div id="editImgInfo" class="muted" style="margin-top:4px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="editName">Tên món *</label>
+            <input id="editName" type="text" class="input" placeholder="VD: Cà muối" />
+          </div>
+          <div class="field">
+            <label for="editCat">Danh mục *</label>
+            <select id="editCat" class="select">
+              <option value="Rượu">Rượu</option>
+              <option value="Đồ tươi">Đồ tươi</option>
+              <option value="Đồ chín">Đồ chín</option>
+              <option value="Đồ khô">Đồ khô</option>
+              <option value="Đồ đông">Đồ đông</option>
+              <option value="Đồ gốm">Đồ gốm</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="editHdsd">Hướng dẫn sử dụng (hiện web khách)</label>
+            <textarea id="editHdsd" class="textarea" placeholder="VD: Ăn trực tiếp kèm cơm nóng..."></textarea>
+          </div>
+          <div class="field">
+            <label for="editBq">Cách bảo quản &amp; HSD (hiện web khách)</label>
+            <textarea id="editBq" class="textarea" placeholder="VD: Ngăn mát 5–7 ngày..."></textarea>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:center; background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; margin-bottom:10px;">
+          <label style="display:flex; align-items:center; gap:8px; margin:0; font-size:13px; font-weight:600; color:var(--primary); cursor:pointer;">
+            <input id="editBestseller" type="checkbox" style="width:18px; height:18px;" />
+            Hiển thị ở "Muối bán chạy" trên Web khách
+          </label>
+          <div class="field" style="margin:0;">
+            <label for="editOrder">Thứ tự ưu tiên (số nhỏ đứng trước)</label>
+            <input id="editOrder" type="number" step="1" class="input" placeholder="VD: 1, 2, 3..." />
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:12px 0 8px;">
+          <strong style="color:var(--primary); font-size:14px;">Các mức định lượng / giá bán</strong>
+          <button id="addVariantBtn" type="button" class="btn btn-outline btn-sm">+ Thêm định lượng</button>
+        </div>
+        <div id="variantsEditor"></div>
+      </div>
+
+      <!-- Customer Preview View -->
+      <div id="custPreviewWrap" class="hidden">
+        <p class="muted" style="text-align:center; margin:0 0 12px;">Giao diện khách sẽ thấy trên <strong>tiemmuoi.github.io</strong> — <em>giá nhập, giá bao bì, tiền lãi và ghi chú nội bộ đã được ẩn hoàn toàn</em>.</p>
+        <div id="custPreviewContent"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button id="deleteProdBtn" type="button" class="btn btn-danger btn-sm">Xóa món</button>
+      <div style="display:flex; gap:8px;">
+        <button id="cancelProdModalBtn" type="button" class="btn btn-soft">Hủy</button>
+        <button id="saveProdBtn" type="button" class="btn btn-primary">Lưu &amp; Đồng bộ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PACKAGING EDITOR MODAL ===== -->
+<div id="packModalBackdrop" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-head">
+      <h3 id="packModalTitle">Sửa bao bì</h3>
+      <button id="closePackModalBtn" class="btn btn-soft btn-sm">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="pkName">Tên bao bì *</label>
+        <input id="pkName" type="text" class="input" placeholder="VD: Hộp tròn 600ml" />
+      </div>
+      <div class="field">
+        <label for="pkPrice">Giá nhập bao bì (nghìn đồng 'k')</label>
+        <input id="pkPrice" type="number" step="0.1" min="0" class="input" placeholder="VD: 2.2" />
+      </div>
+      <div class="field">
+        <label for="pkNote">Ghi chú</label>
+        <input id="pkNote" type="text" class="input" placeholder="Kích thước, chỗ mua..." />
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button id="deletePackBtn" type="button" class="btn btn-danger btn-sm">Xóa</button>
+      <div style="display:flex; gap:8px;">
+        <button id="cancelPackModalBtn" type="button" class="btn btn-soft">Hủy</button>
+        <button id="savePackBtn" type="button" class="btn btn-primary">Lưu bao bì</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    setDoc,
+    collection,
+    getDocs,
+    writeBatch,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  // ===== FIREBASE CONFIG (tiem-muoi) =====
+  const firebaseConfig = {
+    apiKey: "AIzaSyC5kGB-XIAdbAMLTf78zCxkIxUjvlAZVCg",
+    authDomain: "tiem-muoi.firebaseapp.com",
+    projectId: "tiem-muoi",
+    storageBucket: "tiem-muoi.firebasestorage.app",
+    messagingSenderId: "281304023746",
+    appId: "1:281304023746:web:a8292d34e43089281e715b",
+    measurementId: "G-DKK0B64JR3"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // ===== SEED DATA (45 món / 62 mức định lượng từ file Excel chuẩn) =====
+  const SEED_DATA = {"packaging": [{"name": "Hộp tròn 600ml", "price": 2.2, "note": "Cà muối, sung muối, canh/kho 400g, mỡ thắng"}, {"name": "Túi bóng trắng", "price": 0.1, "note": "Rau củ tươi, đồ tươi, nem Phượng"}, {"name": "Sẵn khi nhập", "price": 0, "note": "Hàng đã đóng gói sẵn từ xưởng / can sẵn"}, {"name": "Chai 1L", "price": 0, "note": "Tạm để 0k — cập nhật giá chai 1L sau"}, {"name": "Hộp chữ nhật 1000ml", "price": 0, "note": "Tạm để 0k — dùng cho món 900g"}, {"name": "Hộp nắp vặn 300ml", "price": 0, "note": "Tạm để 0k — dấm bỗng, tương bần, cơm mẻ, ớt tương"}, {"name": "Túi hút chân không", "price": 0, "note": "Tạm để 0k — giò thủ"}, {"name": "Hộp đựng trứng", "price": 0, "note": "Tạm để 0k — vỉ/hộp 10 quả trứng"}, {"name": "Túi bóng trắng + túi zip", "price": 0, "note": "Tạm để 0k — set bắp bê"}, {"name": "Không cần bao bì", "price": 0, "note": "Hàng không cần thêm bao bì"}], "products": [{"id": "sp_mix_500", "cat": "Đồ khô", "name": "Set mix 500g", "bestseller": true, "order": 0, "hdsd": "Ăn liền, ngon hơn khi dùng cùng trà nóng.", "bq": "Nhiệt độ phòng 15 ngày, giữ kín túi/hộp sau khi mở.", "img": "", "images": [], "variants": [{"id": "sp_mix_500_v1", "qty": "500g", "pack": "Sẵn khi nhập", "cost": 166, "sell": 195, "status": "Pre-order", "stock": 0, "note": "Gồm 4 vị thủ công: kẹo nougat, bánh bông tuyết, bánh dứa Đài Loan, bánh hành kẹp phô mai"}, {"id": "sp_mix_500_v2", "qty": "1kg", "pack": "Sẵn khi nhập", "cost": 332, "sell": 385, "status": "Pre-order", "stock": 0, "note": "Set mix 1kg"}]}, {"id": "sp_01", "cat": "Rượu", "name": "Rượu mơ Tây Bắc", "hdsd": "Ủ càng lâu càng ngon", "bq": "Bảo quản nơi thoáng mát", "img": "", "variants": [{"id": "sp_01_v1", "qty": "1L", "pack": "Chai 1L", "cost": 60, "sell": 100, "status": "Sẵn hàng", "stock": 10, "note": ""}, {"id": "sp_01_v2", "qty": "5L", "pack": "Sẵn khi nhập", "cost": 300, "sell": 500, "status": "Sẵn hàng", "stock": 10, "note": ""}, {"id": "sp_01_v3", "qty": "10L", "pack": "Sẵn khi nhập", "cost": 600, "sell": 900, "status": "Sẵn hàng", "stock": 10, "note": ""}]}, {"id": "sp_02", "cat": "Rượu", "name": "Rượu táo mèo", "hdsd": "Dùng trực tiếp, ngon hơn khi ướp lạnh", "bq": "Đậy kín nắp, để nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.", "img": "", "variants": [{"id": "sp_02_v1", "qty": "1L", "pack": "Chai 1L", "cost": 60, "sell": 100, "status": "Hết hàng", "stock": 0, "note": ""}, {"id": "sp_02_v2", "qty": "5L", "pack": "Sẵn khi nhập", "cost": 300, "sell": 500, "status": "Hết hàng", "stock": 0, "note": ""}, {"id": "sp_02_v3", "qty": "10L", "pack": "Sẵn khi nhập", "cost": 600, "sell": 900, "status": "Hết hàng", "stock": 0, "note": ""}]}, {"id": "sp_03", "cat": "Rượu", "name": "Rượu nếp cái hoa vàng", "hdsd": "Dùng trực tiếp, ngon hơn khi ướp lạnh", "bq": "Đậy kín nắp, để nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.", "img": "", "variants": [{"id": "sp_03_v1", "qty": "1L", "pack": "Chai 1L", "cost": 40, "sell": 60, "status": "Sẵn hàng", "stock": 10, "note": ""}, {"id": "sp_03_v2", "qty": "5L", "pack": "Sẵn khi nhập", "cost": 200, "sell": 300, "status": "Sẵn hàng", "stock": 10, "note": ""}, {"id": "sp_03_v3", "qty": "10L", "pack": "Sẵn khi nhập", "cost": 400, "sell": 550, "status": "Sẵn hàng", "stock": 10, "note": ""}]}, {"id": "sp_04", "cat": "Đồ tươi", "name": "Dấm bỗng", "hdsd": "Lắc đều trước khi dùng. Dùng trực tiếp nấu canh chua, bún riêu, lẩu hoặc pha nước chấm.", "bq": "Đậy kín, để ngăn mát tủ lạnh dùng trong 1–2 tháng", "img": "", "variants": [{"id": "sp_04_v1", "qty": "300ml", "pack": "Hộp nắp vặn 300ml", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_05", "cat": "Đồ tươi", "name": "Tương bần", "hdsd": "Lắc đều trước khi dùng. Chấm trực tiếp (rau luộc, thịt luộc, đậu phụ) hoặc kho cá, nấu canh.", "bq": "Đậy kín nắp, để nơi khô ráo thoáng mát hoặc ngăn mát tủ lạnh dùng trong 3–6 tháng", "img": "", "variants": [{"id": "sp_05_v1", "qty": "300ml", "pack": "Hộp nắp vặn 300ml", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_06", "cat": "Đồ tươi", "name": "Cơm mẻ", "hdsd": "Lọc qua rây lấy nước cốt để nấu canh chua, giả cầy, nhúng lẩu hoặc ướp thịt/cá.", "bq": "Đậy kín trong ngăn mát tủ lạnh dùng trong 1–2 tháng", "img": "", "variants": [{"id": "sp_06_v1", "qty": "300ml", "pack": "Hộp nắp vặn 300ml", "cost": null, "sell": null, "status": "Hết hàng", "stock": 0, "note": ""}]}, {"id": "sp_07", "cat": "Đồ tươi", "name": "Ớt tương xay", "hdsd": "Dùng chấm trực tiếp, ăn kèm bún/phở hoặc làm gia vị ướp, xào nấu.", "bq": "Đậy kín nắp, để ngăn mát tủ lạnh dùng ngon nhất trong 1–3 tháng.", "img": "", "variants": [{"id": "sp_07_v1", "qty": "300ml", "pack": "Hộp nắp vặn 300ml", "cost": null, "sell": null, "status": "Hết hàng", "stock": 0, "note": ""}]}, {"id": "sp_08", "cat": "Đồ tươi", "name": "Quả dọc", "hdsd": "Rửa sạch, nướng sơ hoặc thả trực tiếp vào nồi canh chua/lẩu rồi dầm lấy vị chua thanh.", "bq": "Ngăn mát 5–7 ngày; ngăn đông dùng dần 3–6 tháng.", "img": "", "variants": [{"id": "sp_08_v1", "qty": "5 quả", "pack": "Túi bóng trắng", "cost": null, "sell": null, "status": "Hết hàng", "stock": 0, "note": ""}]}, {"id": "sp_09", "cat": "Đồ chín", "name": "Nem Phượng (2 quả)", "hdsd": "Ăn trực tiếp, cuốn cùng lá sung, lá đinh lăng và chấm tương ớt.", "bq": "Ngon nhất khi ăn trong ngày; để ngăn mát tủ lạnh tối đa 2–3 ngày.", "img": "", "variants": [{"id": "sp_09_v1", "qty": "300g", "pack": "Túi bóng trắng", "cost": 30, "sell": 40, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_10", "cat": "Đồ chín", "name": "Cà muối", "hdsd": "Ăn trực tiếp kèm cơm, canh cua. Dùng đũa sạch gắp để cà không bị váng.", "bq": "Đậy kín trong ngăn mát tủ lạnh để giữ độ giòn và hãm chua, dùng trong 5–7 ngày.", "img": "", "variants": [{"id": "sp_10_v1", "qty": "500g", "pack": "Hộp tròn 600ml", "cost": 17, "sell": 30, "status": "Hết hàng", "stock": 0, "note": ""}]}, {"id": "sp_11", "cat": "Đồ chín", "name": "Sung muối", "hdsd": "Ăn trực tiếp kèm cơm, thịt luộc, đồ nướng hoặc món kho. Dùng đũa sạch khi gắp.", "bq": "Đậy kín trong ngăn mát tủ lạnh, dùng ngon nhất trong 5–7 ngày.", "img": "", "variants": [{"id": "sp_11_v1", "qty": "500g", "pack": "Hộp tròn 600ml", "cost": 12, "sell": 25, "status": "Hết hàng", "stock": 0, "note": ""}]}, {"id": "sp_12", "cat": "Đồ chín", "name": "Set bắp bê", "hdsd": "Rã đông tự nhiên (nếu cấp đông), hấp nóng hoặc chế biến theo món, dùng nóng kèm nước chấm.", "bq": "Ngăn mát 1–2 ngày; ngăn đông 1 tháng.", "img": "", "variants": [{"id": "sp_12_v1", "qty": "250g", "pack": "Túi bóng trắng + túi zip", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_13", "cat": "Đồ chín", "name": "Canh cà bung", "hdsd": "Đun sôi lại trên bếp hoặc quay lò vi sóng 2–3 phút, dùng nóng.", "bq": "Ngăn mát 2–3 ngày; ngăn đông 7–10 ngày.", "img": "", "variants": [{"id": "sp_13_v1", "qty": "400g", "pack": "Hộp tròn 600ml", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}, {"id": "sp_13_v2", "qty": "900g", "pack": "Hộp chữ nhật 1000ml", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_14", "cat": "Đồ chín", "name": "Canh ốc chuối đậu", "hdsd": "Đun nóng lại với lửa vừa để tránh nát đậu, thêm rau thơm (tía tô, lá lốt) và dùng nóng.", "bq": "Ngăn mát 2 ngày (không khuyến khích cấp đông lâu để giữ độ giòn của ốc).", "img": "", "variants": [{"id": "sp_14_v1", "qty": "400g", "pack": "Hộp tròn 600ml", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}, {"id": "sp_14_v2", "qty": "900g", "pack": "Hộp chữ nhật 1000ml", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_15", "cat": "Đồ chín", "name": "Cá kho măng", "hdsd": "Hâm nóng lại trên bếp lửa nhỏ hoặc lò vi sóng 2–3 phút, ăn kèm cơm nóng.", "bq": "Ngăn mát 3–5 ngày; ngăn đông 2–3 tuần.", "img": "", "variants": [{"id": "sp_15_v1", "qty": "400g", "pack": "Hộp tròn 600ml", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}, {"id": "sp_15_v2", "qty": "900g", "pack": "Hộp chữ nhật 1000ml", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_16", "cat": "Đồ chín", "name": "Rau sắn nấu tôm thịt", "hdsd": "Đun nóng lại trên bếp hoặc quay lò vi sóng 2–3 phút, dùng nóng với cơm.", "bq": "Ngăn mát 2–3 ngày; ngăn đông 1–2 tuần.", "img": "", "variants": [{"id": "sp_16_v1", "qty": "400g", "pack": "Hộp tròn 600ml", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}, {"id": "sp_16_v2", "qty": "900g", "pack": "Hộp chữ nhật 1000ml", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_17", "cat": "Đồ chín", "name": "Giò thủ", "hdsd": "Thái lát vừa ăn, dùng trực tiếp kèm tương ớt, muối tiêu chanh hoặc dưa hành.", "bq": "Bọc kín, để ngăn mát tủ lạnh dùng trong 5–7 ngày.", "img": "", "variants": [{"id": "sp_17_v1", "qty": "300g", "pack": "Túi hút chân không", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}, {"id": "sp_17_v2", "qty": "500g", "pack": "Túi hút chân không", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}, {"id": "sp_17_v3", "qty": "Nguyên chiếc", "pack": "Túi hút chân không", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_18", "cat": "Đồ chín", "name": "Thịt đông", "hdsd": "Cắt miếng ăn trực tiếp cùng cơm nóng và dưa/cà muối (không hâm nóng).", "bq": "Đậy kín trong ngăn mát tủ lạnh, dùng ngon nhất trong 5–7 ngày", "img": "", "variants": [{"id": "sp_18_v1", "qty": "400g", "pack": "Hộp tròn 600ml", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}, {"id": "sp_18_v2", "qty": "900g", "pack": "Hộp chữ nhật 1000ml", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_19", "cat": "Đồ chín", "name": "Xôi gấc (đĩa nhỏ)", "hdsd": "Dùng trực tiếp; nếu để lạnh thì hấp cách thủy 5–7 phút hoặc quay lò vi sóng 1–2 phút (đậy kín để xôi không khô).", "bq": "Ngăn mát 2–3 ngày; ngăn đông 2–3 tuần.", "img": "", "variants": [{"id": "sp_19_v1", "qty": "Đĩa", "pack": "Sẵn khi nhập", "cost": 30, "sell": 45, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_20", "cat": "Đồ chín", "name": "Xôi đỗ hành (đĩa to)", "hdsd": "Dùng trực tiếp khi còn ấm; nếu để lạnh thì hấp lại hoặc quay lò vi sóng 1–2 phút rồi rắc hành phi.", "bq": "Ngăn mát 2–3 ngày; ngăn đông 2 tuần.", "img": "", "variants": [{"id": "sp_20_v1", "qty": "Đĩa", "pack": "Sẵn khi nhập", "cost": 40, "sell": 55, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_21", "cat": "Đồ chín", "name": "Mắm tép chưng thịt", "hdsd": "Ăn trực tiếp hoặc hâm nóng nhẹ (chảo/lò vi sóng), dùng kèm cơm nóng, xôi, bánh mì. Dùng thìa sạch khi múc.", "bq": "Đậy kín, ngăn mát dùng 1 tháng; ngăn đông dùng 2–3 tháng.", "img": "", "variants": [{"id": "sp_21_v1", "qty": "300g", "pack": "Sẵn khi nhập", "cost": 90, "sell": 130, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_22", "cat": "Đồ chín", "name": "Bánh bò thốt nốt", "hdsd": "Ăn trực tiếp", "bq": "Dùng trong ngày (ngon nhất khi mới làm)", "img": "", "variants": [{"id": "sp_22_v1", "qty": "Đĩa 13cm", "pack": "Sẵn khi nhập", "cost": 15, "sell": 25, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_23", "cat": "Đồ chín", "name": "Chè thập cẩm truyền thống", "hdsd": "Ăn trực tiếp", "bq": "Dùng trong ngày (ngon nhất khi mới làm)", "img": "", "variants": [{"id": "sp_23_v1", "qty": "Cốc", "pack": "Sẵn khi nhập", "cost": 10, "sell": 15, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_24", "cat": "Đồ chín", "name": "Chè bưởi", "hdsd": "Ăn trực tiếp", "bq": "Dùng trong ngày (ngon nhất khi mới làm)", "img": "", "variants": [{"id": "sp_24_v1", "qty": "Cốc", "pack": "Sẵn khi nhập", "cost": 10, "sell": 15, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_25", "cat": "Đồ chín", "name": "Bánh phu thê (set 5 cái)", "hdsd": "Ăn trực tiếp", "bq": "Dùng trong ngày (ngon nhất khi mới làm)", "img": "", "variants": [{"id": "sp_25_v1", "qty": "Đĩa", "pack": "Sẵn khi nhập", "cost": 20, "sell": 30, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_26", "cat": "Đồ tươi", "name": "Chân giò lợn thui sẵn", "hdsd": "Rửa sạch rồi chế biến (luộc, giả cầy, hầm, nướng...)", "bq": "ngăn mát 1 ngày; Ngăn đá 3 ngày", "img": "", "variants": [{"id": "sp_26_v1", "qty": "Chiếc", "pack": "Túi bóng trắng", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_27", "cat": "Đồ tươi", "name": "Ếch", "hdsd": "Rửa qua nước muối loãng/gừng rồi chế biến (xào măng, om chuối đậu, chiên bơ...).", "bq": "Ngăn mát 1 ngày; ngăn đông 1–2 tháng.", "img": "", "variants": [{"id": "sp_27_v1", "qty": "Kg", "pack": "Túi bóng trắng", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_28", "cat": "Đồ tươi", "name": "Lươn", "hdsd": "Chế biến trực tiếp thành cháo, miến, súp, xào sả ớt hoặc om chuối đậu.", "bq": "Ngăn mát 1 ngày; ngăn đông 1–2 tháng.", "img": "", "variants": [{"id": "sp_28_v1", "qty": "Kg", "pack": "Túi bóng trắng", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_29", "cat": "Đồ tươi", "name": "Chạch", "hdsd": "Rửa sạch lại rồi kho tộ, chiên giòn hoặc nướng.", "bq": "Ngăn mát 1 ngày; ngăn đông 1–2 tháng.", "img": "", "variants": [{"id": "sp_29_v1", "qty": "Kg", "pack": "Túi bóng trắng", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_30", "cat": "Đồ tươi", "name": "Chân gà", "hdsd": "Rửa sạch với gừng/rượu trắng rồi luộc, nướng, hấp hành hoặc làm chân gà sả tắc.", "bq": "Ngăn mát 1–2 ngày; ngăn đông 1–2 tháng.", "img": "", "variants": [{"id": "sp_30_v1", "qty": "Kg", "pack": "Túi bóng trắng", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_31", "cat": "Đồ tươi", "name": "Thịt má heo", "hdsd": "Rửa sạch rồi nướng, áp chảo, luộc hoặc xào tùy món.", "bq": "Ngăn mát 1–2 ngày; ngăn đông 1–2 tháng.", "img": "", "variants": [{"id": "sp_31_v1", "qty": "Kg", "pack": "Túi bóng trắng", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_32", "cat": "Đồ tươi", "name": "Trứng Vịt đồng", "hdsd": "Rửa sạch vỏ trước khi chế biến (luộc, rán, kho, ốp la).", "bq": "Để nơi khô ráo thoáng mát 7–10 ngày hoặc ngăn mát tủ lạnh 2–3 tuần (xếp đầu to lên trên).", "img": "", "variants": [{"id": "sp_32_v1", "qty": "10 Quả", "pack": "Hộp đựng trứng", "cost": 36, "sell": 40, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_33", "cat": "Đồ tươi", "name": "Trứng Vịt hai lòng đỏ", "hdsd": "Rửa sạch vỏ trước khi chế biến (luộc, rán, kho, ốp la).", "bq": "Để nơi khô ráo thoáng mát 7–10 ngày hoặc ngăn mát tủ lạnh 2–3 tuần (xếp đầu to lên trên).", "img": "", "variants": [{"id": "sp_33_v1", "qty": "10 Quả", "pack": "Hộp đựng trứng", "cost": 36, "sell": 45, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_34", "cat": "Đồ tươi", "name": "Trứng gà ta", "hdsd": "Rửa sạch vỏ trước khi chế biến (luộc, rán, kho, ốp la).", "bq": "Để nơi khô ráo thoáng mát 7–10 ngày hoặc ngăn mát tủ lạnh 2–3 tuần (xếp đầu to lên trên).", "img": "", "variants": [{"id": "sp_34_v1", "qty": "10 Quả", "pack": "Hộp đựng trứng", "cost": 50, "sell": 55, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_35", "cat": "Đồ khô", "name": "Kẹo hạnh phúc - nougat", "hdsd": "Ăn liền", "bq": "Nhiệt độ phòng 15 ngày", "img": "", "variants": [{"id": "sp_35_v1", "qty": "500g", "pack": "Sẵn khi nhập", "cost": 160, "sell": 220, "status": "Pre-order", "stock": 0, "note": ""}, {"id": "sp_35_v2", "qty": "1kg", "pack": "Sẵn khi nhập", "cost": 320, "sell": 430, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_36", "cat": "Đồ khô", "name": "Bánh bông tuyết hoàng kim", "hdsd": "Ăn liền", "bq": "Nhiệt độ phòng 15 ngày", "img": "", "variants": [{"id": "sp_36_v1", "qty": "500g", "pack": "Sẵn khi nhập", "cost": 172.5, "sell": 220, "status": "Pre-order", "stock": 0, "note": ""}, {"id": "sp_36_v2", "qty": "1kg", "pack": "Sẵn khi nhập", "cost": 345, "sell": 430, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_37", "cat": "Đồ khô", "name": "Bánh dứa Đài Loan", "hdsd": "Ăn liền", "bq": "Nhiệt độ phòng 15 ngày", "img": "", "variants": [{"id": "sp_37_v1", "qty": "500g", "pack": "Sẵn khi nhập", "cost": 165, "sell": 200, "status": "Pre-order", "stock": 0, "note": ""}, {"id": "sp_37_v2", "qty": "1kg", "pack": "Sẵn khi nhập", "cost": 330, "sell": 390, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_38", "cat": "Đồ khô", "name": "Bánh hành kẹp phô mai", "hdsd": "Ăn liền", "bq": "Nhiệt độ phòng 15 ngày", "img": "", "variants": [{"id": "sp_38_v1", "qty": "500g", "pack": "Sẵn khi nhập", "cost": 165, "sell": 200, "status": "Pre-order", "stock": 0, "note": ""}, {"id": "sp_38_v2", "qty": "1kg", "pack": "Sẵn khi nhập", "cost": 330, "sell": 390, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_39", "cat": "Đồ đông", "name": "Mỡ thắng cấp đông", "hdsd": "Lấy lượng vừa đủ cho thẳng vào chảo nóng để xào, chiên, kho mà không cần rã đông cả hộp.", "bq": "Đậy kín, ngăn đông dùng 3–6 tháng; ngăn mát dùng 1 tháng.", "img": "", "variants": [{"id": "sp_39_v1", "qty": "500g", "pack": "Hộp tròn 600ml", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_40", "cat": "Đồ đông", "name": "Nem tôm phô mai", "hdsd": "Để ngoài 5–10 phút (không cần rã đông hoàn toàn), chiên ngập dầu lửa vừa hoặc nồi chiên không dầu (180°C trong 10–12 phút) đến khi vàng giòn.", "bq": "Ngăn đông (-18°C) dùng trong 1–2 tháng.", "img": "", "variants": [{"id": "sp_40_v1", "qty": "Hộp 10 chiếc", "pack": "Sẵn khi nhập", "cost": 130, "sell": 170, "status": "Sẵn hàng", "stock": 10, "note": ""}]}, {"id": "sp_41", "cat": "Đồ đông", "name": "Chả ram tôm đất Bình Định", "hdsd": "Không cần rã đông, chiên ngập dầu lửa nhỏ – vừa đến khi vàng ruộm, giòn rụm; ăn kèm rau sống và nước mắm chua ngọt.", "bq": "Ngăn đông (-18°C) dùng trong 2–3 tháng.", "img": "", "variants": [{"id": "sp_41_v1", "qty": "400g", "pack": "Sẵn khi nhập", "cost": 100, "sell": 140, "status": "Sẵn hàng", "stock": 10, "note": ""}]}, {"id": "sp_42", "cat": "Đồ đông", "name": "Nem truyền thống", "hdsd": "Không cần rã đông hoàn toàn, chiên lửa vừa cho chín đều nhân rồi tăng nhẹ lửa cho vàng giòn (hoặc nồi chiên không dầu 180°C trong 12–15 phút).", "bq": "Ngăn đông (-18°C) dùng trong 1–2 tháng.", "img": "", "variants": [{"id": "sp_42_v1", "qty": "Hộp 7 chiếc", "pack": "Sẵn khi nhập", "cost": 80, "sell": 110, "status": "Sẵn hàng", "stock": 10, "note": ""}]}, {"id": "sp_43", "cat": "Đồ đông", "name": "Bắp bò đỏ", "hdsd": "Rã đông tự nhiên trong ngăn mát, rửa sạch rồi thái mỏng xào", "bq": "Ngăn mát 1–2 ngày; ngăn đông 2–3 tháng.", "img": "", "variants": [{"id": "sp_43_v1", "qty": "Kg", "pack": "Sẵn khi nhập", "cost": null, "sell": null, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_44", "cat": "Đồ đông", "name": "Lạp xưởng Lạng Sơn", "hdsd": "Để rã đông tự nhiên. Luộc hoặc hấp 5–10 phút cho mềm rồi áp chảo lửa nhỏ/nướng nồi chiên không dầu đến khi xém cạnh, thái lát ăn nóng.", "bq": "Ngăn mát 2–3 tuần; ngăn đông 3–6 tháng.", "img": "", "variants": [{"id": "sp_44_v1", "qty": "Túi", "pack": "Sẵn khi nhập", "cost": 120, "sell": 180, "status": "Pre-order", "stock": 0, "note": ""}]}, {"id": "sp_45", "cat": "Đồ đông", "name": "Trám đen", "hdsd": "Rửa sạch, om nước ấm (60–70°C, không dùng nước sôi già dễ sượng) khoảng 15–20 phút cho mềm, tách hạt chấm muối vừng, kho thịt hoặc nhồi thịt (nếu là trám om sẵn thì rã đông và chế biến ngay).", "bq": "Trám tươi để ngăn mát 5–7 ngày; trám đã om cấp đông dùng 3–6 tháng.", "img": "", "variants": [{"id": "sp_45_v1", "qty": "Kg", "pack": "Túi bóng trắng", "cost": 90, "sell": 150, "status": "Pre-order", "stock": 0, "note": ""}]}]};
+
+  const CATEGORIES = ["Tất cả", "Rượu", "Đồ tươi", "Đồ chín", "Đồ khô", "Đồ đông", "Đồ gốm"];
+  const CAT_ICONS = { "Rượu": "🍶", "Đồ tươi": "🥬", "Đồ chín": "🍲", "Đồ khô": "🍪", "Đồ đông": "🧊", "Đồ gốm": "🏺" };
+  const STATUS_LIST = ["Sẵn hàng", "Pre-order", "Hết hàng", "Tạm ẩn"];
+  const LOCAL_KEY = "muoi_admin_offline_v1";
+
+  // ===== APP STATE =====
+  let state = {
+    mode: "firebase", // "firebase" | "offline"
+    user: null,
+    activeTab: "products",
+    activeCat: "Tất cả",
+    statusFilter: "all",
+    search: "",
+    tableFilter: "all",
+    packaging: [],
+    products: [],
+    settings: {
+      autoOutOfStock: true,
+      showStock: false,
+      zalo: "0356924858"
+    },
+    lastSync: null,
+    cloudEmpty: false,
+    editingProdId: null,
+    editingVariants: [],
+    editingImg: "",
+    editingImages: ["", "", ""],
+    previewMode: false,
+    previewVariantIdx: 0,
+    editingPackIdx: null
+  };
+
+  // ===== HELPERS =====
+  const $ = (id) => document.getElementById(id);
+  const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  const fmtK = (n) => {
+    if (n === null || n === undefined || n === "" || isNaN(Number(n))) return "Liên hệ";
+    const r = round2(n);
+    return (Number.isInteger(r) ? r.toString() : r.toFixed(1).replace(/\.0$/, "")) + "k";
+  };
+  const fmtVnd = (n) => {
+    if (n === null || n === undefined || n === "" || isNaN(Number(n))) return "Liên hệ";
+    return (Math.round(Number(n) * 1000)).toLocaleString("vi-VN") + "đ";
+  };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const statusCls = (st) => ({ "Sẵn hàng": "st-san", "Pre-order": "st-pre", "Hết hàng": "st-het", "Tạm ẩn": "st-an" }[st] || "st-pre");
+
+  function packPrice(name) {
+    const found = state.packaging.find((p) => p.name === name);
+    return found ? round2(found.price) : 0;
+  }
+
+  function toast(msg, type = "") {
+    const el = document.createElement("div");
+    el.className = "toast " + type;
+    el.textContent = msg;
+    $("toastWrap").appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  }
+
+  function setSyncPill(kind, label) {
+    const pill = $("syncPill");
+    pill.className = "sync-pill " + kind;
+    $("syncText").textContent = label;
+  }
+
+  function saveLocalBackup() {
+    try {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify({
+        packaging: state.packaging,
+        products: state.products,
+        settings: state.settings,
+        savedAt: new Date().toISOString()
+      }));
+    } catch (e) { /* quota ignore for base64 heavy offline */ }
+  }
+
+  function loadLocalOrSeed() {
+    try {
+      const raw = localStorage.getItem(LOCAL_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.products && parsed.products.length) {
+          state.packaging = parsed.packaging || structuredClone(SEED_DATA.packaging);
+          state.products = parsed.products;
+          if (parsed.settings) state.settings = { ...state.settings, ...parsed.settings };
+          return;
+        }
+      }
+    } catch (e) {}
+    state.packaging = structuredClone(SEED_DATA.packaging);
+    state.products = structuredClone(SEED_DATA.products);
+  }
+
+  function buildPublicPayload(prod, orderIdx) {
+    const imgs = Array.isArray(prod.images) && prod.images.length
+      ? prod.images.filter(Boolean).slice(0, 3)
+      : (prod.img ? [prod.img] : []);
+    const customOrder = (prod.order !== undefined && prod.order !== null && prod.order !== "" && !isNaN(Number(prod.order)))
+      ? Number(prod.order)
+      : orderIdx;
+    return {
+      id: prod.id,
+      order: customOrder,
+      bestseller: !!prod.bestseller,
+      cat: prod.cat,
+      name: prod.name,
+      hdsd: prod.hdsd || "",
+      bq: prod.bq || "",
+      img: imgs[0] || prod.img || "",
+      images: imgs,
+      variants: prod.variants.map((v) => ({
+        id: v.id,
+        qty: v.qty,
+        pack: v.pack,
+        sell: (v.sell === null || v.sell === "" || isNaN(Number(v.sell))) ? null : round2(v.sell),
+        status: v.status,
+        stock: Number(v.stock) || 0
+      })),
+      updatedAt: serverTimestamp()
+    };
+  }
+
+  function buildPrivatePayload(prod) {
+    return {
+      id: prod.id,
+      variants: prod.variants.map((v) => ({
+        id: v.id,
+        cost: (v.cost === null || v.cost === "" || isNaN(Number(v.cost))) ? null : round2(v.cost),
+        note: v.note || "",
+        ingredients: Array.isArray(v.ingredients) ? v.ingredients : []
+      })),
+      updatedAt: serverTimestamp()
+    };
+  }
+
+  // ===== FIREBASE SYNC =====
+  async function pullFromCloud() {
+    if (state.mode !== "firebase" || !state.user) return;
+    setSyncPill("syncing", "Đang tải...");
+    try {
+      const [pubSnap, privSnap, packSnap, setSnap] = await Promise.all([
+        getDocs(collection(db, "public_products")),
+        getDocs(collection(db, "private_products")),
+        getDoc(doc(db, "packaging_catalog", "all")),
+        getDoc(doc(db, "public_products", "_settings"))
+      ]);
+
+      const privMap = {};
+      privSnap.forEach((d) => { privMap[d.id] = d.data(); });
+
+      const prods = [];
+      pubSnap.forEach((d) => {
+        if (d.id.startsWith("_")) return;
+        const pub = d.data();
+        const priv = privMap[d.id] || {};
+        const privVars = {};
+        (priv.variants || []).forEach((pv) => { privVars[pv.id] = pv; });
+        prods.push({
+          id: pub.id || d.id,
+          order: typeof pub.order === "number" ? pub.order : 999,
+          cat: pub.cat || "Đồ chín",
+          name: pub.name || "",
+          bestseller: !!pub.bestseller,
+          hdsd: pub.hdsd || "",
+          bq: pub.bq || "",
+          img: pub.img || (Array.isArray(pub.images) ? pub.images[0] || "" : ""),
+          images: Array.isArray(pub.images) ? pub.images.filter(Boolean).slice(0, 3) : (pub.img ? [pub.img] : []),
+          variants: (pub.variants || []).map((v) => {
+            const pv = privVars[v.id] || {};
+            return {
+              id: v.id,
+              qty: v.qty || "",
+              pack: v.pack || "Sẵn khi nhập",
+              sell: v.sell ?? null,
+              status: v.status || "Pre-order",
+              stock: Number(v.stock) || 0,
+              cost: pv.cost ?? null,
+              note: pv.note || "",
+              ingredients: pv.ingredients || []
+            };
+          })
+        });
+      });
+
+      if (prods.length === 0) {
+        state.cloudEmpty = true;
+        loadLocalOrSeed();
+        $("firstSeedBanner").classList.remove("hidden");
+        setSyncPill("syncing", "Kho trống — cần đẩy dữ liệu");
+      } else {
+        prods.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, "vi"));
+        state.products = prods;
+        state.cloudEmpty = false;
+        $("firstSeedBanner").classList.add("hidden");
+        if (packSnap.exists() && Array.isArray(packSnap.data().items)) {
+          state.packaging = packSnap.data().items;
+        } else {
+          state.packaging = structuredClone(SEED_DATA.packaging);
+        }
+        if (setSnap.exists()) {
+          state.settings = { ...state.settings, ...setSnap.data() };
+        }
+        state.lastSync = new Date();
+        setSyncPill("online", "Đã đồng bộ");
+        saveLocalBackup();
+      }
+      renderAll();
+    } catch (err) {
+      console.error(err);
+      setSyncPill("error", "Lỗi tải dữ liệu");
+      toast("Không tải được từ Firebase: " + (err.code || err.message), "err");
+      loadLocalOrSeed();
+      renderAll();
+    }
+  }
+
+  async function pushSingleProduct(prod) {
+    saveLocalBackup();
+    if (state.mode !== "firebase" || !state.user) {
+      toast("Đã lưu ngoại tuyến (chưa đẩy lên Firebase)", "warn");
+      return;
+    }
+    setSyncPill("syncing", "Đang lưu...");
+    try {
+      const idx = Math.max(0, state.products.findIndex((p) => p.id === prod.id));
+      const batch = writeBatch(db);
+      batch.set(doc(db, "public_products", prod.id), buildPublicPayload(prod, idx));
+      batch.set(doc(db, "private_products", prod.id), buildPrivatePayload(prod));
+      await batch.commit();
+      state.lastSync = new Date();
+      setSyncPill("online", "Đã đồng bộ");
+      toast("Đã lưu & đồng bộ sang Web khách!", "ok");
+    } catch (err) {
+      console.error(err);
+      setSyncPill("error", "Lỗi lưu");
+      toast("Lỗi lưu Firebase: " + (err.code || err.message), "err");
+    }
+  }
+
+  async function deleteProductCloud(id) {
+    saveLocalBackup();
+    if (state.mode !== "firebase" || !state.user) return;
+    setSyncPill("syncing", "Đang xóa...");
+    try {
+      const batch = writeBatch(db);
+      batch.delete(doc(db, "public_products", id));
+      batch.delete(doc(db, "private_products", id));
+      await batch.commit();
+      state.lastSync = new Date();
+      setSyncPill("online", "Đã đồng bộ");
+      toast("Đã xóa món trên Firebase", "ok");
+    } catch (err) {
+      console.error(err);
+      setSyncPill("error", "Lỗi xóa");
+      toast("Lỗi xóa trên Firebase: " + (err.code || err.message), "err");
+    }
+  }
+
+  async function pushPackagingCloud() {
+    saveLocalBackup();
+    if (state.mode !== "firebase" || !state.user) {
+      toast("Đã lưu bao bì ngoại tuyến", "warn");
+      return;
+    }
+    setSyncPill("syncing", "Đang lưu...");
+    try {
+      await setDoc(doc(db, "packaging_catalog", "all"), {
+        items: state.packaging,
+        updatedAt: serverTimestamp()
+      });
+      state.lastSync = new Date();
+      setSyncPill("online", "Đã đồng bộ");
+      toast("Đã cập nhật Kho bao bì — toàn bộ giá vốn & lãi đã tự tính lại!", "ok");
+    } catch (err) {
+      console.error(err);
+      setSyncPill("error", "Lỗi lưu");
+      toast("Lỗi lưu bao bì: " + (err.code || err.message), "err");
+    }
+  }
+
+  async function pushSettingsCloud() {
+    saveLocalBackup();
+    if (state.mode !== "firebase" || !state.user) {
+      toast("Đã lưu cài đặt ngoại tuyến", "warn");
+      return;
+    }
+    setSyncPill("syncing", "Đang lưu...");
+    try {
+      await setDoc(doc(db, "public_products", "_settings"), {
+        autoOutOfStock: !!state.settings.autoOutOfStock,
+        showStock: !!state.settings.showStock,
+        zalo: state.settings.zalo || "0356924858",
+        updatedAt: serverTimestamp()
+      });
+      state.lastSync = new Date();
+      setSyncPill("online", "Đã đồng bộ");
+      toast("Đã lưu cài đặt hiển thị Web khách!", "ok");
+    } catch (err) {
+      console.error(err);
+      setSyncPill("error", "Lỗi lưu");
+      toast("Lỗi lưu cài đặt: " + (err.code || err.message), "err");
+    }
+  }
+
+  async function pushAllToCloud() {
+    saveLocalBackup();
+    if (state.mode !== "firebase" || !state.user) {
+      toast("Hãy đăng nhập Firebase để đẩy dữ liệu!", "warn");
+      return;
+    }
+    setSyncPill("syncing", "Đang đẩy...");
+    try {
+      // Chunk into batches <= 400 ops (each product = 2 ops -> 180 products/batch)
+      const ops = [];
+      state.products.forEach((prod, i) => {
+        ops.push({ ref: doc(db, "public_products", prod.id), data: buildPublicPayload(prod, i) });
+        ops.push({ ref: doc(db, "private_products", prod.id), data: buildPrivatePayload(prod) });
+      });
+      ops.push({ ref: doc(db, "packaging_catalog", "all"), data: { items: state.packaging, updatedAt: serverTimestamp() } });
+      ops.push({ ref: doc(db, "public_products", "_settings"), data: { ...state.settings, updatedAt: serverTimestamp() } });
+
+      for (let i = 0; i < ops.length; i += 400) {
+        const batch = writeBatch(db);
+        ops.slice(i, i + 400).forEach((o) => batch.set(o.ref, o.data));
+        await batch.commit();
+      }
+      state.cloudEmpty = false;
+      state.lastSync = new Date();
+      $("firstSeedBanner").classList.add("hidden");
+      setSyncPill("online", "Đã đồng bộ");
+      toast(`Đã đẩy ${state.products.length} món & ${state.packaging.length} loại bao bì lên Firebase!`, "ok");
+      renderSyncTab();
+    } catch (err) {
+      console.error(err);
+      setSyncPill("error", "Lỗi đồng bộ");
+      toast("Lỗi đẩy dữ liệu: " + (err.code || err.message), "err");
+    }
+  }
+
+  // ===== RENDERING =====
+  function renderAll() {
+    renderKPIs();
+    renderCatChips();
+    renderProducts();
+    renderPackaging();
+    renderTable();
+    renderSyncTab();
+  }
+
+  function renderKPIs() {
+    let totalSkus = 0, san = 0, pre = 0, het = 0, lh = 0;
+    state.products.forEach((p) => {
+      p.variants.forEach((v) => {
+        totalSkus++;
+        if (v.status === "Sẵn hàng") san++;
+        else if (v.status === "Pre-order") pre++;
+        else if (v.status === "Hết hàng") het++;
+        if (v.sell === null || v.sell === undefined || v.sell === "") lh++;
+      });
+    });
+    $("kpiStrip").innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Tổng sản phẩm</div><div class="kpi-val">${state.products.length}</div><div class="kpi-sub">${totalSkus} mức định lượng</div></div>
+      <div class="kpi-card"><div class="kpi-label">Sẵn hàng</div><div class="kpi-val" style="color:var(--green-tx);">${san}</div><div class="kpi-sub">mức đang bán ngay</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pre-order</div><div class="kpi-val" style="color:var(--amber-tx);">${pre}</div><div class="kpi-sub">nhận đặt trước</div></div>
+      <div class="kpi-card"><div class="kpi-label">Hết hàng</div><div class="kpi-val" style="color:var(--red-tx);">${het}</div><div class="kpi-sub">tạm ngưng nhận</div></div>
+      <div class="kpi-card"><div class="kpi-label">Giá: Liên hệ</div><div class="kpi-val" style="color:var(--bronze);">${lh}</div><div class="kpi-sub">chưa điền giá</div></div>
+    `;
+  }
+
+  function renderCatChips() {
+    $("catChips").innerHTML = CATEGORIES.map((c) => {
+      const cnt = c === "Tất cả" ? state.products.length : state.products.filter((p) => p.cat === c).length;
+      return `<button class="chip ${state.activeCat === c ? "active" : ""}" data-cat="${esc(c)}">${esc(c)} (${cnt})</button>`;
+    }).join("");
+    $("catChips").querySelectorAll(".chip").forEach((btn) => {
+      btn.onclick = () => { state.activeCat = btn.dataset.cat; renderCatChips(); renderProducts(); };
+    });
+  }
+
+  function renderProducts() {
+    const q = state.search.trim().toLowerCase();
+    const list = state.products.filter((p) => {
+      if (state.activeCat !== "Tất cả" && p.cat !== state.activeCat) return false;
+      if (state.statusFilter === "lienhe") {
+        if (!p.variants.some((v) => v.sell === null || v.sell === "")) return false;
+      } else if (state.statusFilter !== "all") {
+        if (!p.variants.some((v) => v.status === state.statusFilter)) return false;
+      }
+      if (q) {
+        const hay = [p.name, p.cat, p.hdsd, p.bq, ...p.variants.map((v) => `${v.qty} ${v.pack} ${v.note}`)].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    $("emptyProducts").classList.toggle("hidden", list.length > 0);
+    $("productsGrid").innerHTML = list.map((p) => {
+      const thumb = p.img
+        ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" />`
+        : (CAT_ICONS[p.cat] || "🍲");
+
+      const varsHtml = p.variants.map((v) => {
+        const pk = packPrice(v.pack);
+        const hasCost = v.cost !== null && v.cost !== "" && !isNaN(Number(v.cost));
+        const hasSell = v.sell !== null && v.sell !== "" && !isNaN(Number(v.sell));
+        const totalCost = hasCost ? round2(Number(v.cost) + pk) : null;
+        const profit = (hasSell && totalCost !== null) ? round2(Number(v.sell) - totalCost) : null;
+
+        let moneyHtml = "";
+        if (!hasSell && !hasCost) {
+          moneyHtml = `<span class="money-pill lh">Giá: Liên hệ</span>`;
+        } else {
+          moneyHtml = `
+            <span class="money-pill" title="Giá nhập + Bao bì ${fmtK(pk)}">Vốn: <strong>${hasCost ? fmtK(totalCost) : "?"}</strong></span>
+            <span class="money-pill sell">Bán: ${hasSell ? fmtK(v.sell) : "Liên hệ"}</span>
+            ${profit !== null ? `<span class="money-pill ${profit > 0 ? "profit-pos" : "profit-neg"}">Lãi: ${profit > 0 ? "+" : ""}${fmtK(profit)}</span>` : ""}
+          `;
+        }
+
+        const opts = STATUS_LIST.map((s) => `<option value="${s}" ${v.status === s ? "selected" : ""}>${s}</option>`).join("");
+        return `
+          <div class="variant-row">
+            <div class="v-left">
+              <div class="v-qty">${esc(v.qty || "Mặc định")} <span class="v-pack">• ${esc(v.pack)}${pk > 0 ? ` (${fmtK(pk)})` : ""}</span></div>
+              <div class="v-money" style="margin-top:4px;">${moneyHtml}</div>
+            </div>
+            <div class="v-actions">
+              <select class="status-select ${statusCls(v.status)}" data-act="status" data-pid="${esc(p.id)}" data-vid="${esc(v.id)}">${opts}</select>
+              <div class="stepper" title="Số lượng tồn kho">
+                <button data-act="dec" data-pid="${esc(p.id)}" data-vid="${esc(v.id)}">−</button>
+                <span>${Number(v.stock) || 0}</span>
+                <button data-act="inc" data-pid="${esc(p.id)}" data-vid="${esc(v.id)}">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <article class="prod-card">
+          <div class="prod-head">
+            <div class="prod-thumb">${thumb}</div>
+            <div class="prod-meta">
+              <span class="prod-cat">${esc(p.cat)}</span>${p.bestseller ? ' <span class="badge st-pre" style="margin-left:4px;">Bán chạy</span>' : ''}
+              <h3 class="prod-name">${esc(p.name)}</h3>
+              <div class="prod-sub">${p.hdsd ? esc(p.hdsd) : "Chưa có HDSD"}</div>
+            </div>
+            <button class="btn btn-soft btn-sm" data-act="edit" data-pid="${esc(p.id)}">Sửa</button>
+          </div>
+          <div class="variant-list">${varsHtml}</div>
+        </article>
+      `;
+    }).join("");
+
+    // Bind inline actions
+    $("productsGrid").querySelectorAll("[data-act='edit']").forEach((btn) => {
+      btn.onclick = () => openProductModal(btn.dataset.pid);
+    });
+    $("productsGrid").querySelectorAll("[data-act='status']").forEach((sel) => {
+      sel.onchange = async () => {
+        const p = state.products.find((x) => x.id === sel.dataset.pid);
+        const v = p?.variants.find((x) => x.id === sel.dataset.vid);
+        if (!v) return;
+        v.status = sel.value;
+        sel.className = "status-select " + statusCls(v.status);
+        renderKPIs();
+        renderTable();
+        await pushSingleProduct(p);
+      };
+    });
+    $("productsGrid").querySelectorAll("[data-act='inc'], [data-act='dec']").forEach((btn) => {
+      btn.onclick = async () => {
+        const p = state.products.find((x) => x.id === btn.dataset.pid);
+        const v = p?.variants.find((x) => x.id === btn.dataset.vid);
+        if (!v) return;
+        const delta = btn.dataset.act === "inc" ? 1 : -1;
+        v.stock = Math.max(0, (Number(v.stock) || 0) + delta);
+        if (state.settings.autoOutOfStock && v.stock === 0 && v.status === "Sẵn hàng") {
+          v.status = "Hết hàng";
+        }
+        renderKPIs();
+        renderProducts();
+        renderTable();
+        await pushSingleProduct(p);
+      };
+    });
+  }
+
+  function renderPackaging() {
+    const usageCount = {};
+    state.products.forEach((p) => p.variants.forEach((v) => {
+      usageCount[v.pack] = (usageCount[v.pack] || 0) + 1;
+    }));
+    const zeros = state.packaging.filter((pk) => round2(pk.price) === 0 && !pk.name.toLowerCase().includes("sẵn") && !pk.name.toLowerCase().includes("không cần"));
+    if (zeros.length) {
+      $("zeroPackAlert").classList.remove("hidden");
+      $("zeroPackAlert").innerHTML = `Có <strong>${zeros.length} loại bao bì</strong> đang để tạm giá <strong>0k</strong>: ${zeros.map((z) => esc(z.name)).join(", ")}. Sau này có giá chỉ cần sửa 1 lần ở đây.`;
+    } else {
+      $("zeroPackAlert").classList.add("hidden");
+    }
+
+    $("packList").innerHTML = state.packaging.map((pk, idx) => {
+      const cnt = usageCount[pk.name] || 0;
+      const isZeroTmp = round2(pk.price) === 0 && !pk.name.toLowerCase().includes("sẵn") && !pk.name.toLowerCase().includes("không cần");
+      return `
+        <div class="variant-row" style="margin-bottom:8px; background:#FAF7F2;">
+          <div style="flex:1; min-width:180px;">
+            <div style="font-weight:700;">${esc(pk.name)} ${isZeroTmp ? `<span class="badge badge-zero">Tạm 0đ</span>` : ""}</div>
+            <div class="muted">${esc(pk.note || "")} • Đang dùng cho <strong>${cnt}</strong> mức bán</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="money-pill sell">${fmtK(pk.price)}</span>
+            <button class="btn btn-soft btn-sm" data-pk-edit="${idx}">Sửa giá</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    $("packList").querySelectorAll("[data-pk-edit]").forEach((btn) => {
+      btn.onclick = () => openPackModal(Number(btn.dataset.pkEdit));
+    });
+  }
+
+  function renderTable() {
+    const f = state.tableFilter;
+    const rows = [];
+    state.products.forEach((p) => {
+      p.variants.forEach((v) => {
+        const pk = packPrice(v.pack);
+        const hasCost = v.cost !== null && v.cost !== "" && !isNaN(Number(v.cost));
+        const hasSell = v.sell !== null && v.sell !== "" && !isNaN(Number(v.sell));
+        const total = hasCost ? round2(Number(v.cost) + pk) : null;
+        const profit = (hasSell && total !== null) ? round2(Number(v.sell) - total) : null;
+
+        if (f === "priced" && !hasSell) return;
+        if (f === "lienhe" && hasSell) return;
+        if (f === "lowprofit" && !(profit !== null && profit <= 10)) return;
+        rows.push({ p, v, pk, hasCost, hasSell, total, profit });
+      });
+    });
+
+    $("tableCountNote").textContent = `Hiển thị ${rows.length} dòng`;
+    $("priceTableBody").innerHTML = rows.map(({ p, v, pk, hasCost, hasSell, total, profit }) => {
+      const pColor = profit === null ? "" : (profit > 0 ? "color:var(--green-tx);" : "color:var(--red-tx);");
+      return `
+        <tr>
+          <td>${esc(p.cat)}</td>
+          <td><strong>${esc(p.name)}</strong></td>
+          <td>${esc(v.qty)}</td>
+          <td>${esc(v.pack)}</td>
+          <td class="num">${hasCost ? round2(v.cost) : "—"}</td>
+          <td class="num">${pk}</td>
+          <td class="num calc-cell">${total !== null ? total : "Liên hệ"}</td>
+          <td class="num"><strong>${hasSell ? round2(v.sell) : "Liên hệ"}</strong></td>
+          <td class="num calc-cell" style="${pColor}">${profit !== null ? profit : "—"}</td>
+          <td><span class="badge ${statusCls(v.status)}">${esc(v.status)}</span></td>
+          <td class="num">${Number(v.stock) || 0}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderSyncTab() {
+    const skuCount = state.products.reduce((acc, p) => acc + p.variants.length, 0);
+    const modeLabel = state.mode === "firebase"
+      ? `<strong>Đã đăng nhập:</strong> ${esc(state.user?.email || "")}`
+      : `<strong>Chế độ ngoại tuyến</strong> (chỉ lưu trình duyệt máy này)`;
+    $("syncInfoBox").innerHTML = `
+      <div>• ${modeLabel}</div>
+      <div>• <strong>Dự án Firebase:</strong> <code>tiem-muoi</code> (Firestore: <code>public_products</code>, <code>private_products</code>, <code>packaging_catalog</code>)</div>
+      <div>• <strong>Dữ liệu hiện có:</strong> ${state.products.length} sản phẩm (${skuCount} mức định lượng), ${state.packaging.length} loại bao bì</div>
+      <div>• <strong>Lần đồng bộ gần nhất:</strong> ${state.lastSync ? state.lastSync.toLocaleString("vi-VN") : "Chưa đồng bộ"}</div>
+    `;
+    $("optAutoOut").checked = !!state.settings.autoOutOfStock;
+    $("optShowStock").checked = !!state.settings.showStock;
+    $("optZalo").value = state.settings.zalo || "0356924858";
+
+    const ownerEmail = state.user?.email || "email_chu_tiem@gmail.com";
+    $("rulesSnippet").textContent = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Web khách chỉ được ĐỌC menu công khai; chỉ email chủ tiệm được sửa
+    match /public_products/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.email == "${ownerEmail}";
+    }
+    // Giá nhập, bao bì, lãi, ghi chú nội bộ: CHỈ email chủ tiệm
+    match /{document=**} {
+      allow read, write: if request.auth != null && request.auth.token.email == "${ownerEmail}";
+    }
+  }
+}`;
+
+    $("clientSnippet").textContent = `// Dán vào web khách tiemmuoi.github.io để tự lấy menu mới nhất từ Muối Admin
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const db = getFirestore(initializeApp(${JSON.stringify({
+  apiKey: firebaseConfig.apiKey,
+  authDomain: firebaseConfig.authDomain,
+  projectId: firebaseConfig.projectId,
+  appId: firebaseConfig.appId
+})}));
+
+onSnapshot(collection(db, "public_products"), (snap) => {
+  const menu = [];
+  let shopSettings = { showStock: false, zalo: "0356924858" };
+  snap.forEach((d) => {
+    if (d.id === "_settings") shopSettings = { ...shopSettings, ...d.data() };
+    else menu.push(d.data()); // Chỉ có tên, ảnh, định lượng, giá bán, trạng thái, HDSD, bảo quản
+  });
+  menu.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+  console.log("Menu mới nhất:", menu, shopSettings);
+  // Gọi hàm vẽ lại danh sách món của web khách tại đây
+});`;
+
+    $("soMuoiSnippet").textContent = `// Hàm mẫu cho Sổ Muối (tiemmuoi.github.io/banhang/) trừ tồn kho khi lên đơn
+import { doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+async function truTonKhoMuoi(productId, variantId, soLuongBan) {
+  const ref = doc(db, "public_products", productId);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) return;
+  const data = snap.data();
+  const nextVariants = (data.variants || []).map((v) => {
+    if (v.id !== variantId) return v;
+    const nextStock = Math.max(0, (Number(v.stock) || 0) - Number(soLuongBan || 0));
+    return {
+      ...v,
+      stock: nextStock,
+      status: nextStock === 0 && v.status === "Sẵn hàng" ? "Hết hàng" : v.status
+    };
+  });
+  await updateDoc(ref, { variants: nextVariants });
+}`;
+  }
+
+  // ===== PRODUCT MODAL =====
+  function openProductModal(id = null) {
+    state.previewMode = false;
+    state.previewVariantIdx = 0;
+    $("prodEditForm").classList.remove("hidden");
+    $("custPreviewWrap").classList.add("hidden");
+    $("toggleCustPreviewBtn").textContent = "👁 Xem như khách";
+
+    if (id) {
+      const p = state.products.find((x) => x.id === id);
+      if (!p) return;
+      state.editingProdId = p.id;
+      state.editingImg = p.img || "";
+      state.editingVariants = structuredClone(p.variants);
+      $("prodModalTitle").textContent = "Sửa món: " + p.name;
+      $("editName").value = p.name;
+      $("editCat").value = p.cat;
+      $("editHdsd").value = p.hdsd || "";
+      $("editBq").value = p.bq || "";
+      $("editBestseller").checked = !!p.bestseller;
+      $("editOrder").value = (p.order !== undefined && p.order !== null) ? p.order : "";
+      $("deleteProdBtn").classList.remove("hidden");
+    } else {
+      state.editingProdId = null;
+      state.editingImg = "";
+      state.editingVariants = [{
+        id: "v_" + Date.now(),
+        qty: "500g",
+        pack: state.packaging[0]?.name || "Sẵn khi nhập",
+        cost: null,
+        sell: null,
+        status: "Pre-order",
+        stock: 0,
+        note: "",
+        ingredients: []
+      }];
+      $("prodModalTitle").textContent = "Thêm món mới";
+      $("editName").value = "";
+      $("editCat").value = state.activeCat !== "Tất cả" ? state.activeCat : "Đồ chín";
+      $("editHdsd").value = "";
+      $("editBq").value = "";
+      $("editBestseller").checked = false;
+      $("editOrder").value = "";
+      $("deleteProdBtn").classList.add("hidden");
+    }
+
+    $("editImgUrl").value = state.editingImg.startsWith("http") ? state.editingImg : "";
+    updateImgPreview();
+    renderVariantsEditor();
+    $("prodModalBackdrop").classList.remove("hidden");
+  }
+
+  function closeProductModal() {
+    $("prodModalBackdrop").classList.add("hidden");
+  }
+
+  function updateImgPreview() {
+    const prev = $("editImgPreview");
+    if (state.editingImg) {
+      prev.innerHTML = `<img src="${esc(state.editingImg)}" alt="preview" />`;
+      if (state.editingImg.startsWith("data:")) {
+        const kb = Math.round((state.editingImg.length * 0.75) / 1024);
+        $("editImgInfo").textContent = `Ảnh đã nén sẵn (~${kb} KB — lưu trực tiếp trên Firebase).`;
+      } else {
+        $("editImgInfo").textContent = "Đang dùng link ảnh ngoài.";
+      }
+    } else {
+      prev.textContent = CAT_ICONS[$("editCat").value] || "🍲";
+      $("editImgInfo").textContent = "Chưa có ảnh.";
+    }
+  }
+
+  function renderVariantsEditor() {
+    const packOpts = (sel) => state.packaging.map((pk) =>
+      `<option value="${esc(pk.name)}" ${pk.name === sel ? "selected" : ""}>${esc(pk.name)} (${fmtK(pk.price)})</option>`
+    ).join("");
+
+    $("variantsEditor").innerHTML = state.editingVariants.map((v, i) => {
+      const pk = packPrice(v.pack);
+      const hasCost = v.cost !== null && v.cost !== "" && !isNaN(Number(v.cost));
+      const hasSell = v.sell !== null && v.sell !== "" && !isNaN(Number(v.sell));
+      const total = hasCost ? round2(Number(v.cost) + pk) : null;
+      const profit = (hasSell && total !== null) ? round2(Number(v.sell) - total) : null;
+      const pct = (profit !== null && hasSell && Number(v.sell) > 0) ? Math.round((profit / Number(v.sell)) * 100) : null;
+      const ings = Array.isArray(v.ingredients) ? v.ingredients : [];
+
+      return `
+        <div class="var-edit-box" data-vidx="${i}">
+          <div class="var-edit-head">
+            <span>Định lượng #${i + 1}</span>
+            ${state.editingVariants.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" data-vdel="${i}">Xóa mức này</button>` : ""}
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Định lượng (VD: 500g, 1L, 10 Quả)</label><input class="input" data-vf="qty" data-i="${i}" value="${esc(v.qty)}" /></div>
+            <div class="field"><label>Bao bì đóng gói</label><select class="select" data-vf="pack" data-i="${i}">${packOpts(v.pack)}</select></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>Giá nhập (chưa BB, k)</label><input type="number" step="0.1" class="input" data-vf="cost" data-i="${i}" value="${hasCost ? v.cost : ""}" placeholder="Trống = Liên hệ" /></div>
+            <div class="field"><label>Tổng vốn (+ BB ${fmtK(pk)})</label><div class="calc-readonly" id="vtot-${i}">${total !== null ? fmtK(total) : "Liên hệ"}</div></div>
+            <div class="field"><label>Giá bán lẻ (k)</label><input type="number" step="0.1" class="input" data-vf="sell" data-i="${i}" value="${hasSell ? v.sell : ""}" placeholder="Trống = Liên hệ" /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>Lãi dự kiến</label><div class="calc-readonly" id="vprof-${i}" style="${profit !== null ? (profit > 0 ? "color:var(--green-tx);background:var(--green-bg);" : "color:var(--red-tx);background:var(--red-bg);") : ""}">${profit !== null ? `${profit > 0 ? "+" : ""}${fmtK(profit)} (${pct}%)` : "—"}</div></div>
+            <div class="field"><label>Trạng thái</label><select class="select" data-vf="status" data-i="${i}">${STATUS_LIST.map((s) => `<option value="${s}" ${v.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+            <div class="field"><label>Số lượng tồn</label><input type="number" min="0" class="input" data-vf="stock" data-i="${i}" value="${Number(v.stock) || 0}" /></div>
+          </div>
+          <div class="field" style="margin-bottom:8px;">
+            <label>Ghi chú nhập (chỉ chủ tiệm thấy)</label>
+            <input class="input" data-vf="note" data-i="${i}" value="${esc(v.note || "")}" placeholder="VD: Cà pháo 15k + gia vị 2k..." />
+          </div>
+          <details ${ings.length ? "open" : ""} style="background:#FFFDF9; border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+            <summary style="cursor:pointer; font-size:12.5px; font-weight:600; color:var(--bronze);">Bóc tách nguyên liệu (tự cộng vào Giá nhập)</summary>
+            <div style="margin-top:8px;" id="ing-list-${i}">
+              ${ings.map((ing, j) => `
+                <div style="display:flex; gap:6px; margin-bottom:6px;">
+                  <input class="input" style="flex:2; padding:6px 8px;" placeholder="Nguyên liệu" data-ing="name" data-i="${i}" data-j="${j}" value="${esc(ing.name)}" />
+                  <input type="number" step="0.1" class="input" style="flex:1; padding:6px 8px;" placeholder="Tiền (k)" data-ing="price" data-i="${i}" data-j="${j}" value="${ing.price ?? ""}" />
+                  <button type="button" class="btn btn-danger btn-sm" data-ing-del="${i},${j}">×</button>
+                </div>
+              `).join("")}
+              <button type="button" class="btn btn-soft btn-sm" data-ing-add="${i}">+ Thêm nguyên liệu</button>
+            </div>
+          </details>
+        </div>
+      `;
+    }).join("");
+
+    // Bind variant inputs
+    const refreshVarCalc = (i) => {
+      const v = state.editingVariants[i];
+      const pk = packPrice(v.pack);
+      const hasCost = v.cost !== null && v.cost !== "" && !isNaN(Number(v.cost));
+      const hasSell = v.sell !== null && v.sell !== "" && !isNaN(Number(v.sell));
+      const total = hasCost ? round2(Number(v.cost) + pk) : null;
+      const profit = (hasSell && total !== null) ? round2(Number(v.sell) - total) : null;
+      const pct = (profit !== null && hasSell && Number(v.sell) > 0) ? Math.round((profit / Number(v.sell)) * 100) : null;
+      const tEl = $("vtot-" + i), pEl = $("vprof-" + i);
+      if (tEl) tEl.textContent = total !== null ? fmtK(total) : "Liên hệ";
+      if (pEl) {
+        pEl.textContent = profit !== null ? `${profit > 0 ? "+" : ""}${fmtK(profit)} (${pct}%)` : "—";
+        pEl.style.color = profit === null ? "#5A4022" : (profit > 0 ? "var(--green-tx)" : "var(--red-tx)");
+        pEl.style.background = profit === null ? "var(--surface-calc)" : (profit > 0 ? "var(--green-bg)" : "var(--red-bg)");
+      }
+    };
+
+    $("variantsEditor").querySelectorAll("[data-vf]").forEach((el) => {
+      const ev = el.tagName === "SELECT" ? "change" : "input";
+      el.addEventListener(ev, () => {
+        const i = Number(el.dataset.i);
+        const f = el.dataset.vf;
+        if (f === "cost" || f === "sell") {
+          state.editingVariants[i][f] = el.value === "" ? null : Number(el.value);
+          refreshVarCalc(i);
+        } else if (f === "stock") {
+          state.editingVariants[i][f] = Math.max(0, parseInt(el.value || "0", 10));
+        } else if (f === "pack") {
+          state.editingVariants[i][f] = el.value;
+          renderVariantsEditor();
+        } else {
+          state.editingVariants[i][f] = el.value;
+        }
+      });
+    });
+
+    $("variantsEditor").querySelectorAll("[data-vdel]").forEach((btn) => {
+      btn.onclick = () => {
+        state.editingVariants.splice(Number(btn.dataset.vdel), 1);
+        renderVariantsEditor();
+      };
+    });
+
+    $("variantsEditor").querySelectorAll("[data-ing-add]").forEach((btn) => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.ingAdd);
+        if (!Array.isArray(state.editingVariants[i].ingredients)) state.editingVariants[i].ingredients = [];
+        state.editingVariants[i].ingredients.push({ name: "", price: 0 });
+        renderVariantsEditor();
+      };
+    });
+
+    $("variantsEditor").querySelectorAll("[data-ing-del]").forEach((btn) => {
+      btn.onclick = () => {
+        const [i, j] = btn.dataset.ingDel.split(",").map(Number);
+        state.editingVariants[i].ingredients.splice(j, 1);
+        const sum = round2(state.editingVariants[i].ingredients.reduce((a, b) => a + (Number(b.price) || 0), 0));
+        if (state.editingVariants[i].ingredients.length > 0) state.editingVariants[i].cost = sum;
+        renderVariantsEditor();
+      };
+    });
+
+    $("variantsEditor").querySelectorAll("[data-ing]").forEach((el) => {
+      el.addEventListener("input", () => {
+        const i = Number(el.dataset.i), j = Number(el.dataset.j), f = el.dataset.ing;
+        state.editingVariants[i].ingredients[j][f] = f === "price" ? Number(el.value || 0) : el.value;
+        if (f === "price") {
+          const sum = round2(state.editingVariants[i].ingredients.reduce((a, b) => a + (Number(b.price) || 0), 0));
+          state.editingVariants[i].cost = sum;
+          const costInput = $("variantsEditor").querySelector(`[data-vf="cost"][data-i="${i}"]`);
+          if (costInput) costInput.value = sum;
+          refreshVarCalc(i);
+        }
+      });
+    });
+  }
+
+  function renderCustomerPreview() {
+    const name = $("editName").value.trim() || "Tên món";
+    const cat = $("editCat").value;
+    const hdsd = $("editHdsd").value.trim();
+    const bq = $("editBq").value.trim();
+    const vs = state.editingVariants;
+    const vi = Math.min(state.previewVariantIdx, Math.max(0, vs.length - 1));
+    const v = vs[vi] || {};
+    const imgHtml = state.editingImg ? `<img src="${esc(state.editingImg)}" alt="${esc(name)}" />` : (CAT_ICONS[cat] || "🍲");
+
+    $("custPreviewContent").innerHTML = `
+      <div class="cust-preview-card">
+        <div class="cust-preview-img">${imgHtml}</div>
+        <div class="cust-preview-body">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span class="prod-cat" style="margin:0;">${esc(cat)}</span>
+            <span class="badge ${statusCls(v.status)}">${esc(v.status || "Pre-order")}</span>
+          </div>
+          <h3 style="margin:4px 0 6px; font-size:17px;">${esc(name)}</h3>
+          <div style="font-size:20px; font-weight:700; color:var(--primary); margin-bottom:8px;">
+            ${v.sell !== null && v.sell !== undefined && v.sell !== "" ? fmtVnd(v.sell) : "Giá: Liên hệ"}
+          </div>
+          ${vs.length > 1 ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+            ${vs.map((vx, idx) => `<button type="button" class="chip ${idx === vi ? "active" : ""}" data-pvi="${idx}">${esc(vx.qty)}</button>`).join("")}
+          </div>` : `<div class="muted" style="margin-bottom:8px;">Định lượng: <strong>${esc(v.qty)}</strong> • ${esc(v.pack)}</div>`}
+          ${state.settings.showStock && v.status === "Sẵn hàng" ? `<div class="muted" style="margin-bottom:8px;">Còn lại: <strong>${Number(v.stock) || 0}</strong> suất</div>` : ""}
+          ${hdsd ? `<div style="font-size:12.5px; margin-bottom:5px;"><strong>Cách dùng:</strong> ${esc(hdsd)}</div>` : ""}
+          ${bq ? `<div style="font-size:12.5px; margin-bottom:12px;"><strong>Bảo quản:</strong> ${esc(bq)}</div>` : ""}
+          <button type="button" class="btn btn-primary btn-full">${v.status === "Hết hàng" ? "Tạm hết hàng" : "Đặt qua Zalo " + esc(state.settings.zalo || "0356924858")}</button>
+        </div>
+      </div>
+    `;
+    $("custPreviewContent").querySelectorAll("[data-pvi]").forEach((btn) => {
+      btn.onclick = () => { state.previewVariantIdx = Number(btn.dataset.pvi); renderCustomerPreview(); };
+    });
+  }
+
+  // Image auto-compress using canvas
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 800;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          let q = 0.72;
+          let dataUrl = canvas.toDataURL("image/jpeg", q);
+          while (dataUrl.length > 220000 && q > 0.35) {
+            q -= 0.1;
+            dataUrl = canvas.toDataURL("image/jpeg", q);
+          }
+          resolve(dataUrl);
+        };
+        img.onerror = () => reject(new Error("Không đọc được ảnh"));
+        img.src = e.target.result;
+      };
+      reader.onerror = () => reject(new Error("Lỗi tải file"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ===== PACKAGING MODAL =====
+  function openPackModal(idx = null) {
+    state.editingPackIdx = idx;
+    if (idx !== null) {
+      const pk = state.packaging[idx];
+      $("packModalTitle").textContent = "Sửa bao bì";
+      $("pkName").value = pk.name;
+      $("pkPrice").value = pk.price;
+      $("pkNote").value = pk.note || "";
+      $("deletePackBtn").classList.remove("hidden");
+    } else {
+      $("packModalTitle").textContent = "Thêm loại bao bì";
+      $("pkName").value = "";
+      $("pkPrice").value = 0;
+      $("pkNote").value = "";
+      $("deletePackBtn").classList.add("hidden");
+    }
+    $("packModalBackdrop").classList.remove("hidden");
+  }
+  function closePackModal() { $("packModalBackdrop").classList.add("hidden"); }
+
+  // ===== EXCEL EXPORT / IMPORT =====
+  function exportExcel() {
+    if (typeof XLSX === "undefined") { toast("Chưa tải được thư viện Excel (kiểm tra mạng)", "err"); return; }
+    const wb = XLSX.utils.book_new();
+    const aoa1 = [
+      ["TIỆM MUỐI — BẢNG GIÁ CHUẨN (Đơn vị: nghìn đồng 'k' | Công thức tự tính Tổng vốn & Lãi)"],
+      ["Danh mục", "Tên món", "Định lượng", "Bao bì", "Giá nhập (chưa BB, k)", "Tổng vốn (+ BB, k) *", "Giá bán (k)", "Lãi dự kiến (k) *", "Trạng thái", "Khách xem (HDSD | Bảo quản)", "Ghi chú nhập (nội bộ)"]
+    ];
+    let r = 3;
+    state.products.forEach((p) => {
+      p.variants.forEach((v) => {
+        const cust = [p.hdsd, p.bq].filter(Boolean).join(" | ");
+        aoa1.push([
+          p.cat, p.name, v.qty, v.pack,
+          v.cost === null || v.cost === undefined ? "Liên hệ" : Number(v.cost),
+          { f: `IF(ISNUMBER(E${r}),E${r}+IFERROR(VLOOKUP(D${r},Kho_Bao_Bi!$A$2:$B$200,2,FALSE),0),"Liên hệ")` },
+          v.sell === null || v.sell === undefined ? "Liên hệ" : Number(v.sell),
+          { f: `IF(AND(ISNUMBER(G${r}),ISNUMBER(F${r})),G${r}-F${r},"")` },
+          v.status, cust, v.note || ""
+        ]);
+        r++;
+      });
+    });
+    const ws1 = XLSX.utils.aoa_to_sheet(aoa1);
+    ws1["!cols"] = [{ wch: 12 }, { wch: 24 }, { wch: 13 }, { wch: 22 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 14 }, { wch: 13 }, { wch: 44 }, { wch: 24 }];
+    XLSX.utils.book_append_sheet(wb, ws1, "Danh_Sach_Mon");
+
+    const aoa2 = [["Tên bao bì", "Giá bao bì (k)", "Số món đang dùng *", "Ghi chú"]];
+    state.packaging.forEach((pk, idx) => {
+      const rowNum = idx + 2;
+      aoa2.push([pk.name, Number(pk.price) || 0, { f: `COUNTIF(Danh_Sach_Mon!$D$3:$D$500,A${rowNum})` }, pk.note || ""]);
+    });
+    const ws2 = XLSX.utils.aoa_to_sheet(aoa2);
+    ws2["!cols"] = [{ wch: 24 }, { wch: 14 }, { wch: 18 }, { wch: 36 }];
+    XLSX.utils.book_append_sheet(wb, ws2, "Kho_Bao_Bi");
+
+    const d = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `Bang_Gia_Tiem_Muoi_${d}.xlsx`);
+    toast("Đã xuất file Excel!", "ok");
+  }
+
+  function parseCustText(text) {
+    if (!text) return { hdsd: "", bq: "" };
+    const s = String(text).trim();
+    if (s.includes("|")) {
+      const [a, ...rest] = s.split("|");
+      return { hdsd: a.replace(/^HDSD:\s*/i, "").trim(), bq: rest.join("|").replace(/^Bảo quản:\s*/i, "").trim() };
+    }
+    if (s.includes("Bảo quản:")) {
+      const [a, b] = s.split("Bảo quản:");
+      return { hdsd: a.replace(/^HDSD:\s*/i, "").trim(), bq: (b || "").trim() };
+    }
+    return { hdsd: s, bq: "" };
+  }
+
+  function normNumOrNull(v) {
+    if (v === null || v === undefined || String(v).trim() === "") return null;
+    if (typeof v === "number") return round2(v);
+    const s = String(v).trim().toLowerCase();
+    if (s === "liên hệ" || s === "lien he") return null;
+    const n = parseFloat(s.replace(",", "."));
+    return isNaN(n) ? null : round2(n);
+  }
+
+  async function importExcelFile(file) {
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const ws1 = wb.Sheets["Danh_Sach_Mon"] || wb.Sheets[wb.SheetNames[0]];
+      if (!ws1) { toast("Không tìm thấy sheet Danh_Sach_Mon!", "err"); return; }
+
+      const rows = XLSX.utils.sheet_to_json(ws1, { header: 1, defval: "" });
+      // Detect header row (row 0 or row 1)
+      let startIdx = 1;
+      for (let i = 0; i < Math.min(4, rows.length); i++) {
+        if (rows[i].some((c) => String(c).toLowerCase().includes("tên món"))) {
+          startIdx = i + 1;
+          break;
+        }
+      }
+
+      const newPacks = [];
+      const ws2 = wb.Sheets["Kho_Bao_Bi"];
+      if (ws2) {
+        const pRows = XLSX.utils.sheet_to_json(ws2, { header: 1, defval: "" });
+        for (let i = 1; i < pRows.length; i++) {
+          const nm = String(pRows[i][0] || "").trim();
+          if (!nm) continue;
+          newPacks.push({ name: nm, price: Number(pRows[i][1]) || 0, note: String(pRows[i][3] || "").trim() });
+        }
+      }
+
+      const existingMap = {};
+      state.products.forEach((p) => { existingMap[p.cat + "|" + p.name] = p; });
+
+      const grouped = [];
+      const gMap = {};
+      for (let i = startIdx; i < rows.length; i++) {
+        const r = rows[i];
+        const cat = String(r[0] || "").trim();
+        const name = String(r[1] || "").trim();
+        if (!name) continue;
+        const qty = String(r[2] || "").trim();
+        const pack = String(r[3] || "Sẵn khi nhập").trim();
+        const cost = normNumOrNull(r[4]);
+        const sell = normNumOrNull(r[6]);
+        const status = STATUS_LIST.includes(String(r[8] || "").trim()) ? String(r[8]).trim() : "Pre-order";
+        const { hdsd, bq } = parseCustText(r[9]);
+        const note = String(r[10] || "").trim();
+
+        const key = (cat || "Đồ chín") + "|" + name;
+        if (!(key in gMap)) {
+          const old = existingMap[key];
+          gMap[key] = grouped.length;
+          grouped.push({
+            id: old ? old.id : `sp_${String(grouped.length + 1).padStart(2, "0")}_${Date.now().toString(36).slice(-3)}`,
+            cat: cat || "Đồ chín",
+            name,
+            hdsd: hdsd || old?.hdsd || "",
+            bq: bq || old?.bq || "",
+            img: old?.img || "",
+            variants: []
+          });
+        }
+        const pObj = grouped[gMap[key]];
+        if (!pObj.hdsd && hdsd) pObj.hdsd = hdsd;
+        if (!pObj.bq && bq) pObj.bq = bq;
+        pObj.variants.push({
+          id: `${pObj.id}_v${pObj.variants.length + 1}`,
+          qty, pack, cost, sell, status,
+          stock: status === "Sẵn hàng" ? 10 : 0,
+          note, ingredients: []
+        });
+      }
+
+      if (!grouped.length) { toast("File Excel không có dòng sản phẩm hợp lệ!", "err"); return; }
+      const totalVars = grouped.reduce((a, p) => a + p.variants.length, 0);
+      if (!confirm(`Tìm thấy ${grouped.length} món (${totalVars} mức bán)${newPacks.length ? ` và ${newPacks.length} loại bao bì` : ""}. Ảnh hiện có sẽ được giữ nguyên theo tên món.\n\nBạn có muốn thay thế danh sách hiện tại & đồng bộ lên Firebase?`)) return;
+
+      if (newPacks.length) state.packaging = newPacks;
+      state.products = grouped;
+      renderAll();
+      await pushAllToCloud();
+    } catch (err) {
+      console.error(err);
+      toast("Không đọc được file Excel: " + err.message, "err");
+    }
+  }
+
+  function exportJsonBackup() {
+    const blob = new Blob([JSON.stringify({ packaging: state.packaging, products: state.products, settings: state.settings, exportedAt: new Date().toISOString() }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `muoi_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    toast("Đã tải file sao lưu JSON!", "ok");
+  }
+
+  window.copyEl = (id) => {
+    const txt = $(id).textContent;
+    navigator.clipboard.writeText(txt).then(() => toast("Đã sao chép!", "ok")).catch(() => toast("Không sao chép tự động được, hãy bôi đen thủ công", "warn"));
+  };
+
+  // ===== TAB SWITCHING =====
+  function switchTab(tab) {
+    state.activeTab = tab;
+    ["products", "packaging", "table", "sync"].forEach((t) => {
+      $("tab-" + t).classList.toggle("hidden", t !== tab);
+    });
+    document.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === tab);
+    });
+    if (tab === "table") renderTable();
+    if (tab === "packaging") renderPackaging();
+    if (tab === "sync") renderSyncTab();
+  }
+
+  // ===== EVENT WIRING =====
+  document.querySelectorAll("[data-tab]").forEach((btn) => {
+    btn.onclick = () => switchTab(btn.dataset.tab);
+  });
+
+  $("searchInput").addEventListener("input", (e) => { state.search = e.target.value; renderProducts(); });
+  $("statusFilter").addEventListener("change", (e) => { state.statusFilter = e.target.value; renderProducts(); });
+  $("tableFilter").addEventListener("change", (e) => { state.tableFilter = e.target.value; renderTable(); });
+  $("addProductBtn").onclick = () => openProductModal(null);
+  $("quickAddTopBtn").onclick = () => openProductModal(null);
+  $("closeProdModalBtn").onclick = closeProductModal;
+  $("cancelProdModalBtn").onclick = closeProductModal;
+
+  $("toggleCustPreviewBtn").onclick = () => {
+    state.previewMode = !state.previewMode;
+    $("prodEditForm").classList.toggle("hidden", state.previewMode);
+    $("custPreviewWrap").classList.toggle("hidden", !state.previewMode);
+    $("toggleCustPreviewBtn").textContent = state.previewMode ? "✎ Quay lại sửa" : "👁 Xem như khách";
+    if (state.previewMode) renderCustomerPreview();
+  };
+
+  $("addVariantBtn").onclick = () => {
+    state.editingVariants.push({
+      id: "v_" + Date.now() + "_" + state.editingVariants.length,
+      qty: "",
+      pack: state.packaging[0]?.name || "Sẵn khi nhập",
+      cost: null, sell: null, status: "Pre-order", stock: 0, note: "", ingredients: []
+    });
+    renderVariantsEditor();
+  };
+
+  $("editImgFile").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      toast("Đang nén ảnh...", "");
+      state.editingImg = await compressImage(file);
+      $("editImgUrl").value = "";
+      updateImgPreview();
+      toast("Đã nén ảnh xong!", "ok");
+    } catch (err) {
+      toast("Lỗi xử lý ảnh: " + err.message, "err");
+    }
+    e.target.value = "";
+  });
+  $("editImgUrl").addEventListener("input", (e) => {
+    const val = e.target.value.trim();
+    if (val.startsWith("http")) { state.editingImg = val; updateImgPreview(); }
+    else if (!val && state.editingImg.startsWith("http")) { state.editingImg = ""; updateImgPreview(); }
+  });
+  $("clearImgBtn").onclick = () => { state.editingImg = ""; $("editImgUrl").value = ""; updateImgPreview(); };
+  $("editCat").addEventListener("change", () => { if (!state.editingImg) updateImgPreview(); });
+
+  $("saveProdBtn").onclick = async () => {
+    const name = $("editName").value.trim();
+    if (!name) { toast("Vui lòng nhập Tên món!", "warn"); return; }
+    if (!state.editingVariants.length) { toast("Cần ít nhất 1 định lượng!", "warn"); return; }
+
+    let prod;
+    if (state.editingProdId) {
+      prod = state.products.find((x) => x.id === state.editingProdId);
+      prod.name = name;
+      prod.cat = $("editCat").value;
+      prod.hdsd = $("editHdsd").value.trim();
+      prod.bq = $("editBq").value.trim();
+      prod.bestseller = $("editBestseller").checked;
+      prod.order = $("editOrder").value === "" ? prod.order : Number($("editOrder").value);
+      prod.img = state.editingImg;
+      prod.variants = structuredClone(state.editingVariants);
+    } else {
+      prod = {
+        id: "sp_" + Date.now().toString(36),
+        cat: $("editCat").value,
+        name,
+        bestseller: $("editBestseller").checked,
+        order: $("editOrder").value === "" ? 999 : Number($("editOrder").value),
+        hdsd: $("editHdsd").value.trim(),
+        bq: $("editBq").value.trim(),
+        img: state.editingImg,
+        variants: structuredClone(state.editingVariants)
+      };
+      state.products.unshift(prod);
+    }
+    closeProductModal();
+    renderAll();
+    await pushSingleProduct(prod);
+  };
+
+  $("deleteProdBtn").onclick = async () => {
+    if (!state.editingProdId) return;
+    const p = state.products.find((x) => x.id === state.editingProdId);
+    if (!confirm(`Xóa hẳn món "${p?.name}" khỏi cả Admin và Web khách?`)) return;
+    const delId = state.editingProdId;
+    state.products = state.products.filter((x) => x.id !== delId);
+    closeProductModal();
+    renderAll();
+    await deleteProductCloud(delId);
+  };
+
+  // Packaging modal events
+  $("addPackBtn").onclick = () => openPackModal(null);
+  $("closePackModalBtn").onclick = closePackModal;
+  $("cancelPackModalBtn").onclick = closePackModal;
+  $("savePackBtn").onclick = async () => {
+    const name = $("pkName").value.trim();
+    const price = round2(parseFloat($("pkPrice").value || "0"));
+    const note = $("pkNote").value.trim();
+    if (!name) { toast("Nhập tên bao bì!", "warn"); return; }
+
+    if (state.editingPackIdx !== null) {
+      const oldName = state.packaging[state.editingPackIdx].name;
+      state.packaging[state.editingPackIdx] = { name, price, note };
+      if (oldName !== name) {
+        // Rename references cleanly
+        const affected = [];
+        state.products.forEach((p) => {
+          let hit = false;
+          p.variants.forEach((v) => { if (v.pack === oldName) { v.pack = name; hit = true; } });
+          if (hit) affected.push(p);
+        });
+        for (const p of affected) { await pushSingleProduct(p); }
+      }
+    } else {
+      state.packaging.push({ name, price, note });
+    }
+    closePackModal();
+    renderAll();
+    await pushPackagingCloud();
+  };
+  $("deletePackBtn").onclick = async () => {
+    if (state.editingPackIdx === null) return;
+    const name = state.packaging[state.editingPackIdx].name;
+    if (!confirm(`Xóa loại bao bì "${name}"?`)) return;
+    state.packaging.splice(state.editingPackIdx, 1);
+    closePackModal();
+    renderAll();
+    await pushPackagingCloud();
+  };
+
+  // Excel & JSON
+  $("exportXlsxBtn").onclick = exportExcel;
+  $("exportJsonBtn").onclick = exportJsonBackup;
+  $("importXlsxInput").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) importExcelFile(file);
+    e.target.value = "";
+  });
+
+  // Sync tab actions
+  $("pullCloudBtn").onclick = pullFromCloud;
+  $("pushAllCloudBtn").onclick = () => {
+    if (confirm(`Đẩy toàn bộ ${state.products.length} món và ${state.packaging.length} loại bao bì lên Firebase (ghi đè bản đám mây)?`)) pushAllToCloud();
+  };
+  $("bannerSeedBtn").onclick = pushAllToCloud;
+  $("restoreSeedBtn").onclick = () => {
+    if (!confirm("Nạp lại dữ liệu gốc 45 món (62 mức bán) từ file Excel chuẩn? Nếu bạn muốn lưu lên Firebase sau đó, bấm 'Đẩy toàn bộ lên Firebase'.")) return;
+    state.packaging = structuredClone(SEED_DATA.packaging);
+    state.products = structuredClone(SEED_DATA.products);
+    saveLocalBackup();
+    renderAll();
+    toast("Đã nạp lại 45 món gốc!", "ok");
+  };
+  $("saveSettingsBtn").onclick = async () => {
+    state.settings.autoOutOfStock = $("optAutoOut").checked;
+    state.settings.showStock = $("optShowStock").checked;
+    state.settings.zalo = $("optZalo").value.trim() || "0356924858";
+    await pushSettingsCloud();
+  };
+
+  // ===== AUTH FLOW =====
+  function showApp() {
+    $("loginScreen").classList.add("hidden");
+    $("appShell").classList.remove("hidden");
+  }
+  function showLogin() {
+    $("appShell").classList.add("hidden");
+    $("loginScreen").classList.remove("hidden");
+  }
+
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errBox = $("loginError");
+    errBox.style.display = "none";
+    const btn = $("loginBtn");
+    btn.disabled = true; btn.textContent = "Đang đăng nhập...";
+    try {
+      await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPass").value);
+    } catch (err) {
+      let msg = "Đăng nhập thất bại: " + (err.code || err.message);
+      if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
+        msg = "Sai Email hoặc Mật khẩu (dùng tài khoản bạn đã tạo ở tab Users trong Firebase Authentication).";
+      } else if (err.code === "auth/too-many-requests") {
+        msg = "Thử sai quá nhiều lần, vui lòng đợi vài phút rồi đăng nhập lại.";
+      } else if (err.code === "auth/unauthorized-domain") {
+        msg = "Tên miền chưa được phép! Vào Firebase → Authentication → Settings → Authorized domains để thêm tên miền này (VD: tiemmuoi.github.io).";
+      }
+      errBox.textContent = msg;
+      errBox.style.display = "block";
+    } finally {
+      btn.disabled = false; btn.textContent = "Đăng nhập";
+    }
+  });
+
+  $("offlineDemoBtn").onclick = () => {
+    state.mode = "offline";
+    state.user = null;
+    loadLocalOrSeed();
+    setSyncPill("syncing", "Ngoại tuyến (chỉ lưu máy)");
+    showApp();
+    renderAll();
+    toast("Đang chạy chế độ ngoại tuyến (chưa đồng bộ Firebase)", "warn");
+  };
+
+  $("logoutBtn").onclick = async () => {
+    if (state.mode === "firebase" && auth.currentUser) {
+      await signOut(auth);
+    }
+    state.mode = "firebase";
+    state.user = null;
+    showLogin();
+  };
+
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      state.mode = "firebase";
+      state.user = user;
+      showApp();
+      await pullFromCloud();
+    } else if (state.mode !== "offline") {
+      showLogin();
+    }
+  });
+</script>
+</body>
+</html>
